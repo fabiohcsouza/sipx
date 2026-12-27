@@ -89,3 +89,6 @@ artifacts/
 # Agent scratch / evidence dirs (not project artifacts)
 .omo/
 .opencode/
+
+# Built documentation site (zensical)
+site/

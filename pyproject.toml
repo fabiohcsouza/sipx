@@ -50,6 +50,7 @@ dev = [
     "tuitela>=0.3.11,<0.4",
     "ty>=0.0.44",
 ]
+docs = ["zensical==0.1.8"]
 
 [tool.ruff]
 target-version = "py314"
@@ -93,6 +94,7 @@ types = { cmd = "ty check src", help = "type check the package" }
 sec = { cmd = "bandit -q -r src -c pyproject.toml && pip-audit --skip-editable", help = "security of the code and the dependencies" }
 test = { cmd = "pytest -q --cov", help = "tests with coverage" }
 check = { cmd = "task lint && task types && task sec && task test", help = "everything CI runs" }
+docs = { cmd = "zensical build --clean --strict", help = "build the documentation site in site/" }
 
 [tool.bandit]
 # The same two as in ruff, for the same reasons: S104 and S311 above.

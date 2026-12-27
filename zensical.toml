@@ -1,0 +1,93 @@
+[project]
+site_name = "sipx"
+site_url = "https://fabiohcsouza.github.io/sipx/"
+site_description = "SIP for Python: a sans-I/O protocol core and an asyncio user agent."
+copyright = "sipx is MIT licensed."
+
+# Only the pages listed here are published: a new internal document stays out.
+exclude_docs = """
+*.md
+!/index.md
+!/installation.md
+!/quickstart.md
+!/guides/registration.md
+!/guides/calls.md
+!/guides/incoming.md
+!/guides/messages.md
+!/guides/presence.md
+!/guides/transfer.md
+!/guides/tls.md
+!/guides/trace.md
+!/cli/index.md
+!/cli/scenarios.md
+!/cli/bench.md
+!/reference.md
+!/examples.md
+!/interop.md
+!/migration.md
+"""
+
+nav = [
+  { "Get started" = [
+    { "Introduction" = "index.md" },
+    { "Installation" = "installation.md" },
+    { "Quickstart" = "quickstart.md" },
+  ] },
+  { "Guides" = [
+    { "Registration" = "guides/registration.md" },
+    { "Calls" = "guides/calls.md" },
+    { "Incoming calls" = "guides/incoming.md" },
+    { "Messages" = "guides/messages.md" },
+    { "Presence" = "guides/presence.md" },
+    { "Transfer" = "guides/transfer.md" },
+    { "TLS" = "guides/tls.md" },
+    { "Trace" = "guides/trace.md" },
+  ] },
+  { "Command line" = [
+    { "The sipx command" = "cli/index.md" },
+    { "Scenarios" = "cli/scenarios.md" },
+    { "Workbench" = "cli/bench.md" },
+  ] },
+  { "Reference" = [
+    { "API reference" = "reference.md" },
+    { "Examples" = "examples.md" },
+    { "Interop lab" = "interop.md" },
+    { "Migration" = "migration.md" },
+    { "Changelog" = "https://github.com/fabiohcsouza/sipx/blob/master/CHANGELOG.md" },
+    { "GitHub" = "https://github.com/fabiohcsouza/sipx" },
+  ] },
+]
+
+# No repo_url: the theme would then ask api.github.com for stars on every visit.
+[project.theme]
+language = "en"
+font = false  # no Google Fonts
+features = [
+  "content.code.copy", "content.tabs.link", "navigation.footer", "navigation.sections",
+]
+
+[project.extra]
+generator = false
+
+# No mermaid fence: the theme loads mermaid from unpkg.com.
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.footnotes]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.tables]
+[project.markdown_extensions.toc]
+permalink = true
+title = "On this page"
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.snippets]
+base_path = ["."]
+check_paths = true
+[project.markdown_extensions.pymdownx.superfences]
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true

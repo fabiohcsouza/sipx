@@ -1,3 +1,7 @@
+---
+description: What changed from sipx 4.0.0 to 5.0.0.
+---
+
 # From 4.0.0 to 5.0.0
 
 5.0.0 is a rebuild: nothing from the 4.0.0 API carries over unchanged. It needs
@@ -51,7 +55,7 @@ In 5.0.0, `ua` is an `AsyncUserAgent` inside its `async with` block.
 - DNS SRV. TLS and `sips:` came back in 5.0.3.
 - The bundled apps (CLI workspace package, FastAPI, harness, Asterisk, LLM,
   softphone, STT, TTS). The `sipx` command is now part of the package; see the
-  [README](../README.md#command-line).
+  [command line](cli/index.md).
 - `sipx.examples`; the examples are scripts in `examples/`.
 - PyAudio helpers and barge-in types; `examples/soundcard.py` shows a
   microphone and speaker.

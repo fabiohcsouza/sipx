@@ -5,7 +5,8 @@ The v5 rebuild. Each item is an issue in the `v5` milestone; the board is
 
 ## Pending
 
-Nothing.
+- [ ] #52 the documentation site: the pages are written (`zensical.toml`, `docs/`);
+  the shared visual template and publishing on GitHub Pages are left
 
 ## Done
 
