@@ -43,6 +43,8 @@ The port is 5061 unless the URI has one. `sips:` URIs need `transport="tls"`.
 The server certificate must be valid for the host in the URI and come from an
 authority the system trusts. For a private authority name its PEM file, with
 `tls_ca="ca.crt"` or `--tls-ca ca.crt`. The check cannot be turned off.
+A PBX often puts an IP address in its `Contact`, which the certificate rarely
+holds: requests to it go over the connection already verified.
 
 ## Calls over TLS
 

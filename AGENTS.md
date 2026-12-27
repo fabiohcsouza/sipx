@@ -77,8 +77,6 @@ Stack-specific detail belongs in an `AGENTS.*.md` overlay or a skill reference.
 - Each implementation block must bump `pyproject.toml` version
 - Each implementation block must update or create `CHANGELOG.md`
 - Each implementation block must update `TODO.md` with done, pending, and blocked items
-- Each implementation block must update `.spec/state.md`, `.spec/checks.md`, and `.spec/handoff.md`
-- Each implementation block must update `.mem/hot.md`, `.mem/decisions.md`, or `.mem/open-loops.md` when facts, decisions, or unresolved questions changed
 - Mark `SPEC.md` §T status only after verification proves the task done
 - Commit only after validation; include the version/docs/state updates in the same block commit
 - Stage files explicitly by path; never use `git add .` or `git add -A`
@@ -113,12 +111,6 @@ Use lightweight state files when they exist, or create them only for non-trivial
 - `SPEC.md`: objective, scope, requirements, success criteria, validation plan
 - `DESIGN.md`: architecture, API, UI, and product/design decisions
 - `TODO.md`: current tasks, next steps, blocked items, completed work
-- `.spec/state.md`: current objective, done, next, validation, open questions
-- `.spec/checks.md`: known validation commands and latest meaningful results
-- `.spec/handoff.md`: compact handoff for the next agent/session
-- `.mem/hot.md`: stable high-value project facts, max 80 lines
-- `.mem/decisions.md`: durable accepted decisions
-- `.mem/open-loops.md`: unresolved questions and follow-ups
 
 Rules:
 

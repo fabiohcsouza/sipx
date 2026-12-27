@@ -67,7 +67,7 @@ SUBSCRIBE/NOTIFY, presence, BLF, PUBLISH; REFER and Replaces; identity headers;
 Not in this version: WebSocket, ICE/STUN/TURN, SRTP, DNS NAPTR/SRV, MWI,
 GRUU and outbound, Opus, a blocking API.
 
-The RFC by RFC list is in [`.spec/rfc-compliance.md`](.spec/rfc-compliance.md).
+The RFC by RFC list is in [`docs/rfc-compliance.md`](docs/rfc-compliance.md).
 
 ## Use
 
