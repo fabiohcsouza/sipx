@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 5.0.14 - 2026-12-26
+
+### Changed
+
+- The repository is now `fabiohcsouza/sipx` on GitHub. The links of the package
+  point there; the old ones redirect.
+
 ## 5.0.13 - 2026-12-26
 
 ### Added
