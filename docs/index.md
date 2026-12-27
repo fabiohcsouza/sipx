@@ -5,9 +5,9 @@ template: home.html
 home:
   name: sipx
   buttons:
-    - { label: Get started, href: getting-started/ }
-    - { label: API, href: api/ }
-    - { label: GitHub, href: "https://github.com/fabiohcsouza/sipx" }
+    - { label: Get started, href: getting-started/, icon: lucide/rocket }
+    - { label: API, href: api/, icon: lucide/code }
+    - { label: GitHub, href: "https://github.com/fabiohcsouza/sipx", icon: fontawesome/brands/github }
   code: true
   highlights_title: Highlights
   highlights:
