@@ -7,6 +7,7 @@ import contextlib
 import html
 import math
 import re
+import socket
 import tempfile
 import threading
 from pathlib import Path
@@ -178,6 +179,8 @@ def fit(svg: Path) -> None:
         return "".join(texts)
 
     text = svg.read_text(encoding="utf-8")
+    if 'viewBox="0 0 ' not in text:  # fitted by an earlier run
+        return
     text = re.sub(r'(<text x="([\d.]+)")([^>]*)>([^<]*)</text>', placed, text)
     width, height = (
         int(side) for side in re.findall(r'viewBox="0 0 (\d+) (\d+)"', text)[0]
@@ -332,7 +335,18 @@ def in_project(scenario: str, work) -> None:
             work()
 
 
+def require_free(*ports: int) -> None:
+    """Stop before drawing anything when another program holds a port."""
+    for port in ports:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            try:
+                probe.bind(("0.0.0.0", port))
+            except OSError:
+                raise SystemExit(f"UDP port {port} is in use: free it first") from None
+
+
 def main() -> None:
+    require_free(int(SERVER.rsplit(":", 1)[1]), ANSWERING)
     OUT.mkdir(parents=True, exist_ok=True)
     vars(routing)["route_source"] = lambda remote_host: "127.0.0.1"
     vars(runs)["_COMMAND"] = LOOPBACK + runs._COMMAND
