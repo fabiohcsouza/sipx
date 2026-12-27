@@ -5,8 +5,9 @@ template: home.html
 home:
   name: sipx
   buttons:
-    - { label: Quickstart, href: quickstart/ }
-    - { label: Command line, href: cli/ }
+    - { label: Get started, href: getting-started/ }
+    - { label: API, href: api/ }
+    - { label: GitHub, href: "https://github.com/fabiohcsouza/sipx" }
   code: true
   highlights_title: Highlights
   highlights:

@@ -8,8 +8,8 @@ copyright = "sipx is MIT licensed."
 exclude_docs = """
 *.md
 !/index.md
-!/installation.md
-!/quickstart.md
+!/install.md
+!/getting-started.md
 !/guides/registration.md
 !/guides/calls.md
 !/guides/incoming.md
@@ -21,18 +21,19 @@ exclude_docs = """
 !/cli/index.md
 !/cli/scenarios.md
 !/cli/bench.md
-!/reference.md
+!/api.md
 !/examples.md
 !/interop.md
 !/migration.md
 !/about.md
+!/changelog.md
 """
 
 nav = [
+  { "Home" = "index.md" },
   { "Get started" = [
-    { "Introduction" = "index.md" },
-    { "Installation" = "installation.md" },
-    { "Quickstart" = "quickstart.md" },
+    { "Install" = "install.md" },
+    { "Getting started" = "getting-started.md" },
   ] },
   { "Guides" = [
     { "Registration" = "guides/registration.md" },
@@ -50,13 +51,14 @@ nav = [
     { "Workbench" = "cli/bench.md" },
   ] },
   { "Reference" = [
-    { "API reference" = "reference.md" },
+    { "API" = "api.md" },
     { "Examples" = "examples.md" },
     { "Interop lab" = "interop.md" },
     { "Migration" = "migration.md" },
+  ] },
+  { "Project" = [
+    { "Changelog" = "changelog.md" },
     { "About" = "about.md" },
-    { "Changelog" = "https://github.com/fabiohcsouza/sipx/blob/master/CHANGELOG.md" },
-    { "GitHub" = "https://github.com/fabiohcsouza/sipx" },
   ] },
 ]
 
@@ -73,9 +75,8 @@ generator = false
 github = "fabiohcsouza/sipx"
 pypi = "sipx"
 links = [
-  { name = "Docs", href = "installation/" },
-  { name = "Command line", href = "cli/" },
-  { name = "Reference", href = "reference/" },
+  { name = "Docs", href = "install/" },
+  { name = "API", href = "api/" },
 ]
 
 # Zensical's own list has no snippets, and its mermaid fence would load from unpkg.com.

@@ -176,7 +176,7 @@
 
 ## 5.0.0 - 2026-12-23
 
-A rebuild. The API of 4.0.0 is gone: [docs/migration.md](docs/migration.md).
+A rebuild. The API of 4.0.0 is gone: the [migration guide](https://fabiohcsouza.github.io/sipx/migration/).
 The changes below are relative to 4.0.0.
 
 ### Added
@@ -213,43 +213,43 @@ The changes below are relative to 4.0.0.
 ### By development version
 
 - `5.0.0`: what crosses, and what restarts.
-  - A CANCEL or BYE that arrives while a hook or handler runs gets its answer
-    at once: the INVITE ends with `487`, the call handler is told, a cancelled
-    re-INVITE leaves the media where it was. A BYE on a call still ringing ends
-    it.
-  - A reliable provisional ends as soon as its INVITE does; a second copy of an
-    INVITE no longer drops the early dialog of the first; a late ACK does not
-    undo a newer offer.
-  - Reliable provisionals number their RSeq per INVITE, not per Call-ID.
-  - The To of a new request keeps the parameters of the target URI, such as
-    the `phone-context` of a `tel:` number.
-  - Audio and DTMF go on when the peer restarts its RTP numbering or clock
-    slightly behind.
-  - A `tel:` number can be a target, and a `tel:` caller can be answered with
-    `message()`: it goes to the domain of `aor`, or to `outbound_proxy`.
-  - A silent notifier ends a subscription at its expiry; an `on_change` handler
-    that raises `CancelledError` no longer stops the refreshes.
+    - A CANCEL or BYE that arrives while a hook or handler runs gets its answer
+      at once: the INVITE ends with `487`, the call handler is told, a cancelled
+      re-INVITE leaves the media where it was. A BYE on a call still ringing ends
+      it.
+    - A reliable provisional ends as soon as its INVITE does; a second copy of an
+      INVITE no longer drops the early dialog of the first; a late ACK does not
+      undo a newer offer.
+    - Reliable provisionals number their RSeq per INVITE, not per Call-ID.
+    - The To of a new request keeps the parameters of the target URI, such as
+      the `phone-context` of a `tel:` number.
+    - Audio and DTMF go on when the peer restarts its RTP numbering or clock
+      slightly behind.
+    - A `tel:` number can be a target, and a `tel:` caller can be answered with
+      `message()`: it goes to the domain of `aor`, or to `outbound_proxy`.
+    - A silent notifier ends a subscription at its expiry; an `on_change` handler
+      that raises `CancelledError` no longer stops the refreshes.
 - `5.0.0`: fixes of issues 30 to 49.
-  - Calls: `call()` that raises ends its INVITE; a 200 that was not sent
-    creates no call; a re-INVITE or BYE that crosses the ACK, a CANCEL or
-    another re-INVITE is answered correctly; `bye()` right after answering
-    waits for the ACK; `wait()` returns when the agent closes.
-  - Hold: a session-level direction counts, and our hold lasts until
-    `resume()`. New: `SessionDescription.direction_for()`,
-    `answer_update(holding=)`, `Dialog.holding`.
-  - Registrations and subscriptions: an `on_change` handler that raises is
-    logged and one that closes the registration works; a failed refresh is
-    tried again until the expiry; a CSeq is never reused.
-  - Media: every agreed codec is decoded (new: `NegotiatedAudio.codecs`);
-    `send_dtmf()` neither repeats nor loses digits; a late DTMF packet repeats
-    nothing; `RtpSession.receive_dtmf()` raises `TransportError` once closed.
-  - Transport: a TCP peer that does not read, floods pings or closes at once
-    no longer blocks or breaks the agent; a lone CRLF keeps the connection;
-    over TCP every address of a host name is tried and the Contact has the
-    listening port.
-  - Messages and Digest: `tel:` addresses and white space in From and To are
-    accepted; a rejected password is not sent again; the ACK carries the
-    credentials of its INVITE; the session timer respects `Min-SE`.
+    - Calls: `call()` that raises ends its INVITE; a 200 that was not sent
+      creates no call; a re-INVITE or BYE that crosses the ACK, a CANCEL or
+      another re-INVITE is answered correctly; `bye()` right after answering
+      waits for the ACK; `wait()` returns when the agent closes.
+    - Hold: a session-level direction counts, and our hold lasts until
+      `resume()`. New: `SessionDescription.direction_for()`,
+      `answer_update(holding=)`, `Dialog.holding`.
+    - Registrations and subscriptions: an `on_change` handler that raises is
+      logged and one that closes the registration works; a failed refresh is
+      tried again until the expiry; a CSeq is never reused.
+    - Media: every agreed codec is decoded (new: `NegotiatedAudio.codecs`);
+      `send_dtmf()` neither repeats nor loses digits; a late DTMF packet repeats
+      nothing; `RtpSession.receive_dtmf()` raises `TransportError` once closed.
+    - Transport: a TCP peer that does not read, floods pings or closes at once
+      no longer blocks or breaks the agent; a lone CRLF keeps the connection;
+      over TCP every address of a host name is tried and the Contact has the
+      listening port.
+    - Messages and Digest: `tel:` addresses and white space in From and To are
+      accepted; a rejected password is not sent again; the ACK carries the
+      credentials of its INVITE; the session timer respects `Min-SE`.
 - `5.0.0`: the 487 that answers a cancelled INVITE reaches the
   `outgoing_response` hook, like every other response.
 - `5.0.0.dev26`: `Registration.close()` during a refresh waits for it, so

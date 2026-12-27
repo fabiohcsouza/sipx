@@ -4,7 +4,7 @@ description: The sipx command, its subcommands, options and exit codes.
 
 # Command line
 
-Install the [`tui` extra](../installation.md#live-screens) for live screens.
+Install the [`tui` extra](../install.md#live-screens) for live screens.
 
 ## Commands
 

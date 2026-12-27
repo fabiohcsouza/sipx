@@ -83,4 +83,4 @@ uvx --python 3.14 --from "sipx[tui]" sipx bench
     sipx --help
     ```
 
-Next: the [quick start](quickstart.md).
+Next: the [getting started](getting-started.md).

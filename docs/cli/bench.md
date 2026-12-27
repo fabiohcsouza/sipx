@@ -5,7 +5,7 @@ description: sipx bench, a full-screen editor to write, run and compare SIP test
 # Workbench
 
 `sipx bench` opens a folder in a full-screen editor. It needs the
-[`tui` extra](../installation.md#live-screens) and a terminal.
+[`tui` extra](../install.md#live-screens) and a terminal.
 
 ```bash
 sipx bench
