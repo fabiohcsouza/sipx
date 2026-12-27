@@ -14,6 +14,8 @@ and has no runtime dependency.
 
 It is an experimental library: the API can still change.
 
+Documentation: <https://fabiohcsouza.github.io/sipx/>
+
 ## Install
 
 ```bash

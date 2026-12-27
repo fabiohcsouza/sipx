@@ -25,6 +25,7 @@ exclude_docs = """
 !/examples.md
 !/interop.md
 !/migration.md
+!/about.md
 """
 
 nav = [
@@ -53,6 +54,7 @@ nav = [
     { "Examples" = "examples.md" },
     { "Interop lab" = "interop.md" },
     { "Migration" = "migration.md" },
+    { "About" = "about.md" },
     { "Changelog" = "https://github.com/fabiohcsouza/sipx/blob/master/CHANGELOG.md" },
     { "GitHub" = "https://github.com/fabiohcsouza/sipx" },
   ] },
