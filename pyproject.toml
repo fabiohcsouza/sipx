@@ -26,6 +26,7 @@ tui = ["tuitela>=0.3.11,<0.4"]  # the live screens of the command line
 sipx = "sipx.cli:main"
 
 [project.urls]
+Documentation = "https://fabiohcsouza.github.io/sipx/"
 Repository = "https://github.com/fabiohcsouza/sipx"
 Issues = "https://github.com/fabiohcsouza/sipx/issues"
 
