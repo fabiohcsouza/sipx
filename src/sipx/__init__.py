@@ -12,10 +12,10 @@ async with sipx.AsyncUserAgent("sip:alice@example.com") as ua:
     print((await ua.options("sip:bob@example.com")).status_code)
 ```
 
-Calls go out with `call`, other requests with
+Calls go out with [`call`][sipx.AsyncUserAgent.call], other requests with
 [`options`][sipx.AsyncUserAgent.options] and the rest; incoming requests go to the
 handler registered for their method with [`on`][sipx.AsyncUserAgent.on], and new
-calls to the `on_call` handler.
+calls to the [`on_call`][sipx.AsyncUserAgent.on_call] handler.
 
 The core types the API takes and returns (``Request``, ``Response``,
 ``URI``, ``AuthDigest``, the errors, ...) are importable from here too.

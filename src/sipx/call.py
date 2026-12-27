@@ -100,7 +100,7 @@ class MediaSession(Protocol):
 class Call:
     """An established INVITE dialog, from either side (RFC 3261 §12, §13).
 
-    Made by `AsyncUserAgent.call` for the caller and by
+    Made by [`AsyncUserAgent.call`][sipx.AsyncUserAgent.call] for the caller and by
     [`IncomingCall.answer`][sipx.IncomingCall.answer] for the callee. ``async with`` sends BYE on
     exit unless the call already ended.
 
@@ -409,7 +409,7 @@ class Call:
 class IncomingCall:
     """An INVITE waiting for this side's answer (RFC 3261 §13.3).
 
-    Handed to the `AsyncUserAgent.on_call` handler. Send provisional
+    Handed to the [`AsyncUserAgent.on_call`][sipx.AsyncUserAgent.on_call] handler. Send provisional
     responses with `ring` and `progress`, then exactly one
     final one with `answer`, `reject` or `respond`. When
     the handler returns without a final response the caller gets ``480``;
@@ -518,7 +518,7 @@ class IncomingCall:
     async def provisional(
         self, response: Response, *, reliable: bool = False
     ) -> Request | None:
-        """Send a 1xx built by hand; see `AsyncUserAgent.provisional`."""
+        """Send a 1xx built by hand; see [`AsyncUserAgent.provisional`][sipx.AsyncUserAgent.provisional]."""
         return await self._ua.provisional(self.request, response, reliable=reliable)
 
     async def ring(self, *, headers: HeaderInput = ()) -> None:

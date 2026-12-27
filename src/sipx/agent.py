@@ -215,7 +215,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
 
     @property
     def is_closed(self) -> bool:
-        """``True`` before `open` and after `aclose`."""
+        """``True`` before [`open`][sipx.AsyncUserAgent.open] and after [`aclose`][sipx.AsyncUserAgent.aclose]."""
         return self._transport is None
 
     @property
@@ -283,7 +283,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
         ``"INVITE"`` is the message level: it gets the raw request and
         builds the answer, as a proxy or redirect server does. It also gets
         the re-INVITEs of dialogs without a [`Call`][sipx.Call];
-        ``request.to_tag`` is set for those. `on_call` is the app
+        ``request.to_tag`` is set for those. [`on_call`][sipx.AsyncUserAgent.on_call] is the app
         level and takes the same slot, so registering both raises
         `ValueError`.
         """
@@ -378,7 +378,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
     ) -> Response:
         """Send a request and return its final response.
 
-        ``str`` bodies are UTF-8 encoded. For INVITE use `call`,
+        ``str`` bodies are UTF-8 encoded. For INVITE use [`call`][sipx.AsyncUserAgent.call],
         which also creates the dialog and sends the ACK.
 
         Raises:
@@ -409,7 +409,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
     async def _send(
         self, request: Request, timeout: float | None, history: list[Response]
     ) -> Response:
-        """Do `send`; ``history`` is filled in even when it raises."""
+        """Do [`send`][sipx.AsyncUserAgent.send]; ``history`` is filled in even when it raises."""
         tried = [request.uri]
         while True:
             response = await self._authenticated(request, timeout, history)
@@ -790,7 +790,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
         NOTIFY after the 200 of a SUBSCRIBE, audio after the 200 of an
         INVITE, the new call a REFER asks for. The agent keeps a reference
         (a bare ``asyncio.create_task`` can be garbage collected while it
-        runs) and `aclose` cancels whatever is still running:
+        runs) and [`aclose`][sipx.AsyncUserAgent.aclose] cancels whatever is still running:
 
         ```python
         @ua.on("MESSAGE")

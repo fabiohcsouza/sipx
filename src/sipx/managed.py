@@ -727,7 +727,7 @@ class IncomingRefer:
 
     Handed to the [`sipx.Call.on_refer`][sipx.Call.on_refer] handler once the ``202
     Accepted`` is on its way. `follow` calls `target` and
-    reports how it went; `notify` reports by hand. When the handler
+    reports how it went; [`notify`][sipx.AsyncUserAgent.notify] reports by hand. When the handler
     returns without a final report, ``603 Declined`` is reported; when it
     raises, ``500``.
 
@@ -778,7 +778,7 @@ class IncomingRefer:
         headers: HeaderInput = (),
         timeout: float | None = None,
     ) -> Call:
-        """Call `target` as `AsyncUserAgent.call` would, reporting
+        """Call `target` as [`AsyncUserAgent.call`][sipx.AsyncUserAgent.call] would, reporting
         ``100`` and then its final status; return the new call.
 
         A NOTIFY that fails does not stop the call: the transferor may

@@ -135,6 +135,7 @@ class RtpSession:
     ```python
     async with RtpSession() as rtp, ua.call("sip:600@pbx.example.com", rtp):
         await rtp.send_dtmf("1")
+        await rtp.play(bytes(8000))  # half a second of silence
         frame = await rtp.receive_audio(timeout=5)
     ```
     """
@@ -153,7 +154,7 @@ class RtpSession:
         rtcp_mux: bool = False,
         rtcp_interval: float = 5.0,
     ) -> None:
-        """Describe the session; ``async with`` (or `open`) binds it.
+        """Describe the session; ``async with`` (or [`open`][sipx.rtp.RtpSession.open]) binds it.
 
         With ``rtcp`` and no ``rtcp_mux``, a second socket is bound at the
         RTP port plus one; with port 0 an even RTP port with a free odd
@@ -382,7 +383,7 @@ class RtpSession:
 
     @property
     def is_closed(self) -> bool:
-        """``True`` before `open` and once `close` was called."""
+        """``True`` before [`open`][sipx.rtp.RtpSession.open] and once `close` was called."""
         return self._transport is None or self._transport.is_closing()
 
     async def close(self) -> None:
