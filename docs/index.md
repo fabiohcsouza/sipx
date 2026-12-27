@@ -11,7 +11,7 @@ home:
     light: assets/images/bench.svg
     dark: assets/images/bench.svg
     alt: The sipx workbench with a call, its checks, the SIP ladder and a message
-  highlights_title: What is in it
+  highlights_title: Highlights
   highlights:
     - { icon: lucide/arrow-left-right, title: Client and server, text: "One AsyncUserAgent places and answers calls on one socket." }
     - { icon: lucide/package, title: No dependency, text: "The library needs only Python 3.14." }
