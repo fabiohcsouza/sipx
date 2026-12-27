@@ -50,7 +50,7 @@ answered sends CANCEL.
 
 ![sipx call on a terminal: the call state, codec, lost packets, jitter, audio levels, the digits sent and the keys](../assets/images/call-screen.svg)
 
-With the [`tui` extra](../installation.md#live-screens) the command shows this
+With the [`tui` extra](../install.md#live-screens) the command shows this
 screen: keys send digits, hold, open the [SIP ladder](trace.md) and hang up.
 
 ![SIP ladder of a call: INVITE with SDP, 100 Trying, 180 Ringing, 200 OK with SDP, ACK, BYE and 200 OK](../assets/images/ladder-call.svg)
