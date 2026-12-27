@@ -41,6 +41,32 @@ The `tui` extra adds [tuitela](https://github.com/fabiohcsouza/tuitela). It give
     pip install "sipx[tui]"
     ```
 
+## Try it without installing
+
+[`uvx`](https://docs.astral.sh/uv/guides/tools/) runs the `sipx` command from
+PyPI without adding it to a project. These two need no server: the first
+terminal answers, the second calls it.
+
+```bash
+uvx --python 3.14 sipx answer --port 5070
+```
+
+```bash
+uvx --python 3.14 sipx call sip:test@127.0.0.1:5070 --dtmf 123 --duration 5 --ladder
+```
+
+With the [live screens](#live-screens), to dial, hold and open the SIP ladder:
+
+```bash
+uvx --python 3.14 --from "sipx[tui]" sipx call sip:test@127.0.0.1:5070
+```
+
+The [workbench](cli/bench.md), from a folder for your tests:
+
+```bash
+uvx --python 3.14 --from "sipx[tui]" sipx bench
+```
+
 ## Check the install
 
 === "uv"
