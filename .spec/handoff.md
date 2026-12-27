@@ -16,9 +16,6 @@ Block `3.7.0` fixed hostname response correlation (`_remote_matches`), added `ca
 6. `.spec/state.md`
 7. `.spec/checks.md`
 8. `.spec/handoff.md`
-9. `.mem/hot.md`
-10. `.mem/decisions.md`
-11. `.mem/open-loops.md`
 
 ## Current Direction
 
