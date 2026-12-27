@@ -12,7 +12,7 @@ sipx bench
 sipx bench my-tests --env lab
 ```
 
-![sipx bench after a run: the file tree, a scenario in the editor, the results and the SIP ladder of the run](../assets/images/bench.svg)
+![sipx bench after a run: the file tree, a scenario in the editor, the checks, the SIP ladder and the text of the message picked in it](../assets/images/bench.svg)
 
 ## The folder
 
@@ -43,6 +43,10 @@ runs/        what each run sent and received
 | `ctrl+←`, `ctrl+→` | moves the divider beside the panel; the mouse drags it            |
 | `ctrl+q`           | quits                                                             |
 
+`ctrl+n` lists the templates:
+
+![The New file menu of sipx bench, with templates for scenarios, requests and the environment](../assets/images/bench-new.svg)
+
 ## Details
 
 - With the vi keys, `tab` goes to the next panel unless you are inserting text.
@@ -56,6 +60,14 @@ runs/        what each run sent and received
   `ctrl+e` picks it.
 - A failed run shows what changed since the last time the same scenario passed.
 - Stopping a scenario, or quitting, first gives it 5 seconds to end its call.
+
+The runs page (`f2`) shows why a run failed and which messages changed:
+
+![The runs page of sipx bench: a failed run with its error, the changes since the last pass, where 486 Busy Here replaced 180, 200, ACK, BYE and 200, and the ladder](../assets/images/bench-failed.svg)
+
+`d` compares every message of that run with the last one that passed:
+
+![The comparison of two runs, line by line, down to where 486 Busy Here replaces 180 Ringing](../assets/images/bench-compare.svg)
 
 ## Passwords and runs
 

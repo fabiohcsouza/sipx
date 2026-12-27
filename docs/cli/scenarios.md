@@ -37,18 +37,10 @@ sipx run scenarios/ivr.py --env lab --var ivr=sip:701@pbx.example.com
 sipx run scenarios/ --env lab --json
 ```
 
-A failure shows the line, the values it compared and the file with its messages:
+A failure shows the line, the values it compared and the file with its messages.
+Here the second scenario expects the other side to hang up:
 
-```text
-✓ call_ivr                       2.4 s
-✗ transfer                       5.0 s
-    scenarios/transfer.py:14
-    assert result.status_code == 200
-      result.status_code = 603
-    trace: runs/2026-12-23-140211/transfer.sip
-
-1 passed  1 failed
-```
+![Output of sipx run with two scenarios: call_ivr passed; menu_hangs_up failed, with the line scenarios/ivr.py:20, the assert, the value call.report.ended_by = 'local' and the trace file](../assets/images/run-screen.svg)
 
 ## Rules
 

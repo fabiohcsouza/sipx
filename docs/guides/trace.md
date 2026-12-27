@@ -13,7 +13,7 @@ sipx call sip:600@pbx.example.com --aor sip:1001@pbx.example.com --ladder
 sipx options sip:pbx.example.com --aor sip:1001@pbx.example.com --trace
 ```
 
-![The SIP ladder of a call beside the text of a message picked in it, with its headers](../assets/images/sip-ladder.svg)
+![The SIP ladder of a call above the text of the 200 OK picked in it, with its headers and SDP](../assets/images/sip-ladder.svg)
 
 On the live screen of `call`, `l` opens the ladder. Up and down pick a message
 and show its text, page up and page down scroll it, and the ladder stays after

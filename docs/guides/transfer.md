@@ -65,6 +65,11 @@ transfer result: 200
 now talking to carol
 ```
 
+![SIP ladder of a blind transfer on the side that asks for it: the call, REFER, 202 Accepted, two NOTIFY each answered with 200 OK, then BYE](../assets/images/ladder-transfer.svg)
+
+After the `202`, the `NOTIFY` requests report how the new call goes: first that
+it is being tried, then its final status.
+
 ## Attended transfer
 
 Talk to the target first, then replace that call with

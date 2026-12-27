@@ -47,6 +47,8 @@ subscription` reads them until the end.
 `sipx.core.ext.dialoginfo` parses a `dialog` body, and
 `sipx.core.ext.presence` a `presence` one.
 
+![sipx watch on a terminal: extension 1001 free, 1002 in a call and 1003 ringing, with who calls and since when](../assets/images/watch-screen.svg)
+
 ## Answer a subscription
 
 A handler accepts the SUBSCRIBE and `ua.notify` sends the state. Spawn the first

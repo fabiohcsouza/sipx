@@ -390,6 +390,7 @@ Without Node, copy `skills/sipx/` to `~/.claude/skills/`, or to
 uv sync --all-groups
 uv run task check
 uv run task docs    # the documentation site, in site/
+uv run python scripts/screens.py    # draws the images of the site again
 ```
 
 - [Interop lab](docs/interop.md): Asterisk and SIPp.

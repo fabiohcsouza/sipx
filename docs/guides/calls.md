@@ -53,6 +53,10 @@ answered sends CANCEL.
 With the [`tui` extra](../installation.md#live-screens) the command shows this
 screen: keys send digits, hold, open the [SIP ladder](trace.md) and hang up.
 
+![SIP ladder of a call: INVITE with SDP, 100 Trying, 180 Ringing, 200 OK with SDP, ACK, BYE and 200 OK](../assets/images/ladder-call.svg)
+
+The offer and the answer travel as SDP in the `INVITE` and in the `200 OK`.
+
 ## Limit only the ringing
 
 Put the timeout around `await ua.call(...)`, then use the call as a block.
@@ -80,6 +84,22 @@ async def main() -> None:
 
 asyncio.run(main())
 ```
+
+## Cancel while ringing
+
+![SIP ladder of a cancelled call: INVITE, 100 Trying, 180 Ringing, CANCEL, 200 OK and 487 Request Terminated](../assets/images/ladder-cancel.svg)
+
+The `200 OK` answers the `CANCEL` and the `487` answers the `INVITE`; here
+`ua.call(..., timeout=1)` gave up on a phone that kept ringing.
+
+## Hold and resume
+
+`call.hold()` and `call.resume()`, used in the program above, renegotiate the
+audio.
+
+![SIP ladder of a call put on hold and resumed: the first INVITE, two more INVITEs with SDP each answered with 200 OK, then BYE](../assets/images/ladder-hold.svg)
+
+The second and third `INVITE` are inside the same call: one holds, one resumes.
 
 ## Audio
 

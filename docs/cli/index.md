@@ -62,6 +62,62 @@ The password comes from `SIPX_PASSWORD`. When it is unset, `register`,
 The output is plain text in a pipe, with `--json` or `--trace`, or without the
 extra.
 
+## Output
+
+Plain output of each command, here against a server on `127.0.0.1`.
+
+```console
+$ sipx register --aor sip:1001@127.0.0.1:5080
+registered, expires in 3600 s
+$ sipx options sip:127.0.0.1:5080 --aor sip:1001@127.0.0.1:5080
+200 OK
+$ sipx message sip:1002@127.0.0.1:5080 hello --aor sip:1001@127.0.0.1:5080
+200 OK
+```
+
+`send` shows what it sent and what came back, here with the file
+[below](#send-a-message-from-a-file):
+
+```console
+$ sipx send options.sip --var user=1002 --to sip:127.0.0.1:5080
+→ udp 127.0.0.1:5080
+OPTIONS sip:1002@127.0.0.1 SIP/2.0
+Via: SIP/2.0/UDP 127.0.0.1:53549;branch=z9hG4bK-118463fc0685b961efb43442;rport
+Max-Forwards: 70
+From: <sip:me@127.0.0.1:53549>;tag=979e477a35979aa2
+To: <sip:1002@127.0.0.1>
+Call-ID: 8c014cb5c6459bb137b0ddcbbdce400e
+CSeq: 1 OPTIONS
+Content-Length: 0
+
+← 1 ms
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 127.0.0.1:53549;branch=z9hG4bK-118463fc0685b961efb43442;received=127.0.0.1;rport=53549
+From: <sip:me@127.0.0.1:53549>;tag=979e477a35979aa2
+To: <sip:1002@127.0.0.1>;tag=7b7486a3fc63acb5
+Call-ID: 8c014cb5c6459bb137b0ddcbbdce400e
+CSeq: 1 OPTIONS
+Allow: ACK, BYE, CANCEL, INVITE, MESSAGE, OPTIONS, PRACK, REFER, REGISTER, UPDATE
+Content-Length: 0
+```
+
+```console
+$ sipx call sip:600@127.0.0.1:5080 --aor sip:1001@127.0.0.1:5080 --duration 2 --json
+{
+  "status_code": 200,
+  "reason": "OK",
+  "setup_seconds": 0.011,
+  "duration": 2.004,
+  "ended_by": "local",
+  "end_reason": "BYE",
+  "codec": "PCMU",
+  "sent": 99,
+  "received": 99,
+  "lost": 0,
+  "jitter_ms": 0.5
+}
+```
+
 ## Exit codes
 
 | Code | When                                 |

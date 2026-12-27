@@ -48,6 +48,11 @@ ends.
 The registrar is the domain of the address. Pass another one as
 `ua.register("sip:registrar.example.com")`, and another lifetime as `expires=`.
 
+![SIP ladder of a registration: REGISTER, 401 Unauthorized, REGISTER with credentials, 200 OK](../assets/images/ladder-register.svg)
+
+The first `REGISTER` carries no password; the `401` brings the Digest challenge
+and the second one, marked `(auth)`, answers it.
+
 ## Behind NAT
 
 `keepalive=25` sends a CRLF ping every 25 seconds, which keeps the NAT binding

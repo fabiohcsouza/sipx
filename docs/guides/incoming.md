@@ -19,6 +19,12 @@ what happens to it:
     A handler that returns without answering gives the caller `480`. One that
     raises gives `500`.
 
+## From the command line
+
+`sipx answer` answers every call and lists them.
+
+![sipx answer on a terminal: the address it registered, one call of 2 seconds that the caller ended and another in progress, each with the digits it heard](../assets/images/answer-screen.svg)
+
 ## Answer and echo
 
 `bob` answers every caller but `carol` and sends the audio back.
