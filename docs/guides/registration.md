@@ -59,7 +59,7 @@ sequenceDiagram
 ```
 
 The first `REGISTER` carries no password; the `401` brings the Digest challenge
-and the second one, marked `(auth)`, answers it.
+and the second one, sent with `Authorization`, answers it.
 
 ## Behind NAT
 

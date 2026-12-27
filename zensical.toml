@@ -112,6 +112,7 @@ paths = ["src"]
 [project.plugins.mkdocstrings.handlers.python.options]
 docstring_style = "google"
 show_root_heading = true
+inherited_members = true
 show_source = false
 heading_level = 2
 separate_signature = true
