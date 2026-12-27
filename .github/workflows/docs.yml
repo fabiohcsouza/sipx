@@ -1,8 +1,10 @@
 name: docs
 
-# Builds the site and publishes it to GitHub Pages. The weekly run keeps the
+# Builds the site on pull requests and publishes it from master. The weekly run keeps the
 # release and star numbers of the header current.
 on:
+  pull_request:
+    branches: [master]
   push:
     branches: [master]
   schedule:
@@ -13,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,6 +35,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

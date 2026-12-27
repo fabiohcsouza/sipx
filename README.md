@@ -395,7 +395,7 @@ uv run task docs    # the documentation site, in site/
 uv run python scripts/screens.py    # draws the images of the site again
 ```
 
-- [Interop lab](docs/interop.md): Asterisk and SIPp.
-- [Migrating from 4.0.0](docs/migration.md)
+- [Interop lab](https://fabiohcsouza.github.io/sipx/interop/): Asterisk and SIPp.
+- [Migrating from 4.0.0](https://fabiohcsouza.github.io/sipx/migration/)
 - [Changelog](CHANGELOG.md)
 - License: [MIT](LICENSE)
