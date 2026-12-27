@@ -10,6 +10,8 @@ The v5 rebuild. Each item is an issue in the `v5` milestone; the board is
 
 ## Done
 
+- [x] the late `487` in the hooks, the address for a local peer, peers that are
+  gone (5.0.15)
 - [x] links to `fabiohcsouza/sipx` in the package (5.0.14)
 - [x] a comma waits in `sipx call --dtmf` (5.0.13)
 - [x] copy text and scroll the message in `sipx bench` (5.0.12)

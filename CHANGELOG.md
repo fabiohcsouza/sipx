@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 5.0.15 - 2026-12-27
+
+### Fixed
+
+- The `response` and `provisional` hooks, and with them the trace and the ladder,
+  see the answers that come after a call is given up from outside, as with
+  `asyncio.timeout`: the `487` was missing.
+- An agent that listens on `0.0.0.0` puts in Contact and in the SDP of its calls
+  the address that reaches the peer: a peer on `127.0.0.1` got the address of the
+  network. Behind a proxy on the same machine, set `public_address`. With
+  `max_redirects`, a call to `127.0.0.1` keeps the address of the network in the
+  SDP, as the redirect may lead to another machine.
+- Without a NAT, the address one peer saw is no longer given to the others.
+- A `Contact` passed in the `headers` of a request outside a dialog is never changed.
+- A peer that is gone before the answer is a warning in the `sipx` log, no longer
+  "Task exception was never retrieved".
+
 ## 5.0.14 - 2026-12-26
 
 ### Changed

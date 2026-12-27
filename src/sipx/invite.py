@@ -191,7 +191,8 @@ class Calls:
         if isinstance(sdp, bytes | str):
             media, offer = None, sdp
         else:
-            media, offer = sdp, sdp.offer(self._public_address()[0])
+            headers = Headers(headers)  # read twice: may be a one-shot iterable
+            media, offer = sdp, sdp.offer(await self._address_for(uri, headers))
         started = asyncio.get_running_loop().time()
         response = None
         try:
@@ -234,7 +235,7 @@ class Calls:
         async def on_invite(request: Request) -> Response:
             incoming = IncomingCall(self, request)
             self._incoming[server_key(request)] = incoming
-            self.spawn(incoming._run(handler))
+            self._background(incoming._run(handler))
             return await incoming._final
 
         self.on("INVITE")(on_invite)
@@ -510,10 +511,9 @@ class Calls:
     def _abandon_later(
         self: AsyncUserAgent,
         exchange: _Exchange[ClientTransactionMachine],
-        *,
-        ringing: bool,
+        provisionals: list[Response],
     ) -> None:
-        task = self.spawn(self._abandon(exchange, ringing=ringing))
+        task = self.spawn(self._abandon(exchange, provisionals))
         self._abandoned.add(task)
         task.add_done_callback(self._abandoned.discard)
 
@@ -525,8 +525,7 @@ class Calls:
     async def _abandon(
         self: AsyncUserAgent,
         exchange: _Exchange[ClientTransactionMachine],
-        *,
-        ringing: bool,
+        provisionals: list[Response],
     ) -> None:
         """Wind down an INVITE whose caller stopped waiting for it.
 
@@ -536,15 +535,19 @@ class Calls:
         callee, so it is ACKed and ended with BYE (§15); a non-2xx final ends
         the matter, and so do 64*T1 without one.
         """
-        if not (ringing and exchange.tx.abandoned):  # else the CANCEL is out
-            self._give_up(exchange, cancel=ringing)
+        if not (provisionals and exchange.tx.abandoned):  # else the CANCEL is out
+            self._give_up(exchange, cancel=bool(provisionals))
         while (response := await exchange.inbox.get()) is not None:
+            response.request = exchange.tx.request
             if response.is_provisional:
-                if not ringing:
-                    ringing = True
+                if not provisionals:  # the first one: now it may be cancelled
                     self._give_up(exchange, cancel=True)
+                provisionals.append(response)
+                await self._emit_late("provisional", response, exchange.remote)
                 continue
             exchange.finished = True
+            response.history = provisionals
+            await self._emit_late("response", response, exchange.remote)
             if response.is_success:
                 early = exchange.early.get(response.to_tag)
                 await self._end_fork(exchange.tx.request, response, early)

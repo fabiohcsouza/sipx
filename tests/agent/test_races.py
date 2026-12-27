@@ -5,6 +5,9 @@ The other side is a UDP socket that sends exactly what the test says.
 
 import asyncio
 import contextlib
+import gc
+import logging
+from collections.abc import Iterator
 
 import pytest
 
@@ -543,3 +546,237 @@ async def test_a_hook_that_raises_on_the_200_refuses_the_call() -> None:
         assert refused.to_tag == await asyncio.wait_for(result, 2)
         assert ua.dialogs == {}
         assert peer.finals() == [500]
+
+
+async def test_hooks_that_raise_after_the_caller_left_still_end_the_call(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    seen: list[int] = []
+
+    def broken(response: Response) -> None:
+        seen.append(response.status_code)
+        raise RuntimeError("a broken hook")
+
+    loop = asyncio.get_running_loop()
+    transport, peer = await loop.create_datagram_endpoint(Peer, local_addr=LOCAL)
+    hooks = {"provisional": [broken], "response": [broken]}
+    try:
+        async with AsyncUserAgent(local_address=LOCAL, event_hooks=hooks) as ua:
+            placing = asyncio.create_task(ua.call(peer.uri, SDP))
+            invite = await peer.next("INVITE")
+            placing.cancel()  # before any provisional: the CANCEL has to wait
+            with contextlib.suppress(asyncio.CancelledError):
+                await placing
+            peer.answer(invite, 180, peer.contact)
+            cancel = await peer.next("CANCEL")
+            peer.answer(invite, 200, peer.contact, body=SDP)  # they crossed
+            peer.answer(cancel, 200)
+            await peer.next("ACK")
+            peer.answer(await peer.next("BYE"), 200)
+    finally:
+        transport.close()
+    assert sorted(seen) == [180, 200, 200, 200]  # INVITE, CANCEL and BYE
+    assert "the response hook failed" in caplog.text
+
+
+@pytest.fixture
+def warned() -> Iterator[asyncio.Event]:
+    """Set once the library logs that a peer could not be reached."""
+    event = asyncio.Event()
+    handler = logging.Handler(logging.WARNING)
+    handler.emit = lambda r: "reach the peer" in r.getMessage() and event.set()
+    logger = logging.getLogger("sipx")
+    logger.addHandler(handler)
+    yield event
+    logger.removeHandler(handler)
+
+
+async def test_a_peer_gone_before_the_answer_is_logged_not_left_unretrieved(
+    warned: asyncio.Event,
+) -> None:
+    lost: list[dict] = []
+    loop = asyncio.get_running_loop()
+    loop.set_exception_handler(lambda _, context: lost.append(context))
+    received, gone = asyncio.Event(), asyncio.Event()
+    async with AsyncUserAgent(local_address=LOCAL, transport="tcp") as ua:
+
+        @ua.on("OPTIONS")
+        async def slow(request: Request) -> int:
+            received.set()
+            await gone.wait()
+            return 200
+
+        host, port = ua.transport.local_address
+        _, writer = await asyncio.open_connection(host, port)
+        me = writer.get_extra_info("sockname")[1]
+        writer.write(
+            f"OPTIONS sip:bob@{host} SIP/2.0\r\n"
+            f"Via: SIP/2.0/TCP {host}:{me};branch=z9hG4bKgone\r\n"
+            f"From: {BOB};tag=1\r\nTo: {BOB}\r\nCall-ID: gone\r\n"
+            "CSeq: 1 OPTIONS\r\nMax-Forwards: 70\r\nContent-Length: 0\r\n\r\n".encode()
+        )
+        async with asyncio.timeout(2):
+            await received.wait()
+        writer.close()
+        await writer.wait_closed()
+        await asyncio.sleep(0.1)  # for the agent to see it go
+        gone.set()
+        async with asyncio.timeout(10):  # Windows takes 2 s to refuse
+            await warned.wait()
+    gc.collect()  # a task tells its error when it is collected
+    assert lost == []
+
+
+async def test_a_retransmission_that_cannot_be_sent_is_logged(
+    warned: asyncio.Event, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lost: list[dict] = []
+    loop = asyncio.get_running_loop()
+    loop.set_exception_handler(lambda _, context: lost.append(context))
+    transport, peer = await loop.create_datagram_endpoint(Peer, local_addr=LOCAL)
+
+    async def unreachable(data: bytes, remote: tuple[str, int]) -> None:
+        raise TransportError("UDP send failed")
+
+    try:
+        async with AsyncUserAgent(local_address=LOCAL, t1=0.05) as ua:
+
+            @ua.on("INVITE")
+            async def refuse(request: Request) -> int:
+                return 486
+
+            peer.remote = ua.transport.local_address
+            peer.request(ua, "INVITE", 1)
+            await peer.next(486)
+            monkeypatch.setattr(ua.transport, "send", unreachable)  # Timer G next
+            async with asyncio.timeout(2):
+                await warned.wait()
+    finally:
+        transport.close()
+    gc.collect()
+    assert lost == []
+
+
+async def test_a_handler_answering_a_peer_gone_logs_it_once(
+    warned: asyncio.Event, caplog: pytest.LogCaptureFixture
+) -> None:
+    lost: list[dict] = []
+    loop = asyncio.get_running_loop()
+    loop.set_exception_handler(lambda _, context: lost.append(context))
+    ringing, gone = asyncio.Event(), asyncio.Event()
+    async with AsyncUserAgent(local_address=LOCAL, transport="tcp") as ua:
+
+        @ua.on_call
+        async def incoming(call: IncomingCall) -> None:
+            ringing.set()
+            await gone.wait()
+            await call.answer()
+
+        host, port = ua.transport.local_address
+        _, writer = await asyncio.open_connection(host, port)
+        me = writer.get_extra_info("sockname")[1]
+        writer.write(
+            f"INVITE sip:bob@{host} SIP/2.0\r\n"
+            f"Via: SIP/2.0/TCP {host}:{me};branch=z9hG4bKgone\r\n"
+            f"From: {BOB};tag=1\r\nTo: {BOB}\r\nCall-ID: gone\r\n"
+            f"Contact: <sip:bob@{host}:{me};transport=tcp>\r\n"
+            "CSeq: 1 INVITE\r\nMax-Forwards: 70\r\n"
+            "Content-Length: 0\r\n\r\n".encode()
+        )
+        async with asyncio.timeout(2):
+            await ringing.wait()
+        writer.close()
+        await writer.wait_closed()
+        await asyncio.sleep(0.1)  # for the agent to see it go
+        gone.set()
+        async with asyncio.timeout(10):  # Windows takes 2 s to refuse
+            await warned.wait()
+        await asyncio.sleep(0.05)  # for the handler to end
+    gc.collect()
+    assert lost == []
+    assert caplog.text.count("could not reach the peer") == 1
+
+
+@contextlib.asynccontextmanager
+async def ringing_then_gone(handle, warned: asyncio.Event, before: bool = False):
+    """A TCP caller that hangs up the connection while ``handle`` holds its INVITE.
+
+    With ``before``, ``handle`` starts its work only once the caller is gone.
+    Yields once the agent logged the loss.
+    """
+    ringing, gone = asyncio.Event(), asyncio.Event()
+    async with AsyncUserAgent(local_address=LOCAL, transport="tcp") as ua:
+
+        @ua.on_call
+        async def incoming(call: IncomingCall) -> None:
+            ringing.set()
+            if before:
+                await gone.wait()
+            await handle(call, gone)
+
+        host, port = ua.transport.local_address
+        _, writer = await asyncio.open_connection(host, port)
+        me = writer.get_extra_info("sockname")[1]
+        writer.write(
+            f"INVITE sip:bob@{host} SIP/2.0\r\n"
+            f"Via: SIP/2.0/TCP {host}:{me};branch=z9hG4bKgone\r\n"
+            f"From: {BOB};tag=1\r\nTo: {BOB}\r\nCall-ID: gone\r\n"
+            f"Contact: <sip:bob@{host}:{me};transport=tcp>\r\n"
+            "CSeq: 1 INVITE\r\nMax-Forwards: 70\r\nSupported: 100rel\r\n"
+            "Content-Length: 0\r\n\r\n".encode()
+        )
+        async with asyncio.timeout(2):
+            await ringing.wait()
+        writer.close()
+        await writer.wait_closed()
+        await asyncio.sleep(0.1)  # for the agent to see it go
+        gone.set()
+        async with asyncio.timeout(10):  # Windows takes 2 s to refuse
+            await warned.wait()
+        await asyncio.sleep(0.05)  # for the handler to end
+        yield
+
+
+@pytest.mark.parametrize("step", ["ring", "progress", "reliable", "awaiting PRACK"])
+async def test_a_peer_gone_before_a_provisional_is_logged_once(
+    step: str, warned: asyncio.Event, caplog: pytest.LogCaptureFixture
+) -> None:
+    agents: list[AsyncUserAgent] = []
+
+    async def handle(call: IncomingCall, gone: asyncio.Event) -> None:
+        agents.append(call._ua)
+        if step == "ring":
+            await call.ring()
+        else:
+            await call.progress(SDP, reliable=step != "progress")
+
+    before = step != "awaiting PRACK"  # else it goes once the 183 is out
+    async with ringing_then_gone(handle, warned, before=before):
+        assert caplog.text.count("could not reach the peer") == 1
+        assert agents[0]._unacked == {}  # no PRACK is waited for any more
+
+
+async def test_a_handlers_own_send_error_is_logged_when_the_500_went_out(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    async def incoming(call: IncomingCall) -> None:
+        raise TransportError("a third party is unreachable")
+
+    async with agent() as (peer, ua):
+        ua.on_call(incoming)
+        peer.request(ua, "INVITE", 1)
+        await peer.next(500)
+        await asyncio.sleep(0.05)
+    assert "could not reach the peer: a third party is unreachable" in caplog.text
+
+
+async def test_a_handlers_error_is_kept_when_the_caller_is_gone_too(
+    warned: asyncio.Event, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def handle(call: IncomingCall, gone: asyncio.Event) -> None:
+        raise TransportError("a third party is unreachable")
+
+    caplog.set_level(logging.DEBUG, "sipx")
+    async with ringing_then_gone(handle, warned, before=True):
+        assert caplog.text.count("could not reach the peer") == 1
+        assert "a third party is unreachable" in caplog.text

@@ -12,6 +12,7 @@
 
 | Date | Command | Result | Notes |
 | --- | --- | --- | --- |
+| 2026-12-27 | `task lint`, `types`, `sec`, pytest in three parts (5.0.15) | pass | 1040 tests on 3.14, Linux |
 | 2026-12-27 | `task docs`, `tests/test_docs.py` | pass | 18 pages, strict build; the Python code of the pages runs against a local agent |
 | 2026-12-26 | `task lint`, `types`, `sec`, pytest in three parts (5.0.14) | pass | 993 tests on 3.14, Linux; links in the metadata of the built wheel |
 | 2026-12-23 | `task lint`, `types`, `sec`, pytest in three parts (5.0.13) | pass | 993 tests on 3.14, Linux; `sipx call --dtmf ,42#` against extension 700 of the Asterisk lab |
