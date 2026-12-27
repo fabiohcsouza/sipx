@@ -105,7 +105,6 @@ skips = ["B104", "B311"]
 
 [tool.rumdl]
 disable = ["MD013", "MD033"]   # line length, inline HTML
-exclude = [".spec"]            # working notes of the agents
 
 [tool.rumdl.MD060]
 enabled = true
