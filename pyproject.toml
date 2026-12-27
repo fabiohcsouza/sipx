@@ -1,6 +1,6 @@
 [project]
 name = "sipx"
-version = "5.0.13"
+version = "5.0.14"
 description = "SIP for Python: a sans-I/O core and an async user agent"
 readme = "README.md"
 license = "MIT"
