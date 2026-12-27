@@ -1,6 +1,6 @@
 """Connection-oriented transports: TCP and TLS (RFC 3261 §18, RFC 5626 §4.4.1).
 Streams are split into messages by
-:class:`sipx.core.message.framing.StreamFramer`."""
+`sipx.core.message.framing.StreamFramer`."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ class TCPTransport(Transport):
             server; ``None`` only connects out. Port 0 picks a free port.
         connect_timeout: seconds allowed to open a connection.
         source_address: local ``(host, port)`` to bind outgoing connections
-            to, like :class:`http.client.HTTPConnection`. ``None`` lets the
+            to, like `http.client.HTTPConnection`. ``None`` lets the
             OS choose.
     """
 
@@ -66,7 +66,7 @@ class TCPTransport(Transport):
         self._pinging: weakref.WeakSet[asyncio.StreamWriter] = weakref.WeakSet()
 
     async def open(self) -> Self:
-        """Listen on :attr:`local` when one was given; ``async with`` calls it.
+        """Listen on `local` when one was given; ``async with`` calls it.
 
         Raises:
             TransportError: ``local`` could not be bound.
@@ -111,7 +111,7 @@ class TCPTransport(Transport):
         connection's local address.
 
         Raises:
-            ConnectTimeout: not connected within :attr:`connect_timeout`.
+            ConnectTimeout: not connected within `connect_timeout`.
             TransportError: the connection was refused or failed.
         """
         if self._closed:
@@ -304,7 +304,7 @@ class TLSTransport(TCPTransport):
     hold that address. There is no way to skip the check.
 
     Args:
-        local: as in :class:`TCPTransport`; listening needs ``cert``.
+        local: as in `TCPTransport`; listening needs ``cert``.
         ca: PEM file of the authorities to trust instead of the system's.
         cert: PEM file with this side's certificate chain, shown to peers
             that connect and to servers that ask for one.

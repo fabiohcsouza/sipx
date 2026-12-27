@@ -1,10 +1,10 @@
 """G.711 µ-law and A-law (PCMU and PCMA, payload types 0 and 8).
 
-:func:`encode_pcmu`, :func:`decode_pcmu`, :func:`encode_pcma` and
-:func:`decode_pcma` convert between 16-bit little-endian PCM and G.711
-payloads. :mod:`audioop` left the standard library in Python 3.13, so
-they use lookup tables built once at import. :class:`G711` wraps a pair
-of them as a codec for :class:`sipx.rtp.RtpSession`.
+`encode_pcmu`, `decode_pcmu`, `encode_pcma` and
+`decode_pcma` convert between 16-bit little-endian PCM and G.711
+payloads. `audioop` left the standard library in Python 3.13, so
+they use lookup tables built once at import. `G711` wraps a pair
+of them as a codec for [`sipx.rtp.RtpSession`][sipx.rtp.RtpSession].
 
 RFCs observed:
 

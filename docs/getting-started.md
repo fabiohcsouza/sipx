@@ -31,13 +31,15 @@ async def main() -> None:
             print(request.text())
             return 200
 
-        host, port = bob.transport.local_address
+        host, port = bob.transport.local_address  # (1)!
         response = await alice.message(f"sip:bob@{host}:{port}", "hello")
         print(response.status_code, response.reason)
 
 
 asyncio.run(main())
 ```
+
+1. Port 0 in `LOCAL` takes a free port; this is the one Bob got.
 
 ```console
 $ python hello.py

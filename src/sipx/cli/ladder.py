@@ -41,7 +41,7 @@ class Ladder:
         self.media = ""
         """Text of the audio row, set once the call is up."""
         self.media_at = 0
-        """How many of :attr:`rows` came before the audio."""
+        """How many of `rows` came before the audio."""
         self.rows: list[Row] = []
         self.selected: int | None = None
         """The row a person picked on the live screen."""
@@ -71,7 +71,7 @@ class Ladder:
             self.scroll = 0
 
     def message(self, width: int, height: int) -> list[str]:
-        """The part of the picked message that fits, and :attr:`scroll` kept in it."""
+        """The part of the picked message that fits, and `scroll` kept in it."""
         if self.selected is None:
             return []
         lines = [

@@ -1,6 +1,10 @@
 ---
 title: API reference
-description: The classes, methods, options and errors of sipx.
+description: The classes, methods, options and errors of sipx, generated from the docstrings.
 ---
 
---8<-- "skills/sipx/references/api.md"
+::: sipx
+
+::: sipx.rtp
+
+::: sipx.bench

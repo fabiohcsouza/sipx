@@ -3,7 +3,7 @@
 Picks the destination of a request (outbound proxy, Route, Request-URI),
 fills in Via with ``rport`` (RFC 3581), and builds the Contact from the
 configured or learned public address. Names resolve to A/AAAA addresses.
-Mixed into :class:`~sipx.AsyncUserAgent`.
+Mixed into [`AsyncUserAgent`][sipx.AsyncUserAgent].
 
 RFCs observed:
 
@@ -56,7 +56,7 @@ class _Built(str):
 
 
 class Routing:
-    """Addressing and destination methods of :class:`~sipx.AsyncUserAgent`."""
+    """Addressing and destination methods of [`AsyncUserAgent`][sipx.AsyncUserAgent]."""
 
     def _target(self: AsyncUserAgent, uri: str | URI) -> URI:
         """``uri`` as a SIP URI, a ``tel:`` number at a domain that routes it."""
@@ -263,7 +263,7 @@ class Routing:
         message: Request | Response,
         remote: Address,
     ) -> None:
-        """Run the hooks of ``event``, with :data:`~sipx.trace.ENDS` set."""
+        """Run the hooks of ``event``, with `ENDS` set."""
         if not (hooks := self.event_hooks[event]):
             return
         token = ENDS.set((self._near(remote), remote))
@@ -278,7 +278,7 @@ class Routing:
     async def _emit_late(
         self: AsyncUserAgent, event: HookEvent, response: Response, remote: Address
     ) -> None:
-        """:meth:`_emit` when nobody waits to be told that a hook raised."""
+        """`_emit` when nobody waits to be told that a hook raised."""
         try:
             await self._emit(event, response, remote)
         except Exception:
@@ -346,7 +346,7 @@ class Routing:
         ``owner`` is our address or the dialog. It is a ``sips:`` URI when the
         request or dialog is ``secure`` (RFC 3261 §8.1.1.8, §12.1.1). An agent
         that does not listen is at the ``connection`` the message goes over;
-        without it, :meth:`_name_connection` puts that in later.
+        without it, `_name_connection` puts that in later.
         """
         if self.settings.contact_uri:
             return NameAddress.parse(self.settings.contact_uri).to_wire()

@@ -1,30 +1,30 @@
 """The I/O layer: SIP transports over asyncio (RFC 3261 §18): UDP, TCP and TLS.
 Everything here opens sockets or waits on the network; the protocol logic it
-carries lives in the sans-I/O modules (messages in :mod:`sipx.core.message`,
-framing in :mod:`sipx.core.message.framing`).
+carries lives in the sans-I/O modules (messages in `sipx.core.message`,
+framing in `sipx.core.message.framing`).
 
 Each transport moves raw SIP messages between this host and its peers. It
-does not parse them: :meth:`Transport.receive` returns a :class:`Packet`
+does not parse them: `Transport.receive` returns a `Packet`
 holding one complete message's bytes and where it came from, and the layer
-above runs :func:`sipx.core.message.parse_message` on it, so it can answer a
+above runs `sipx.core.message.parse_message` on it, so it can answer a
 malformed request with ``400`` instead of dropping it silently.
 
-* :class:`UDPTransport` sends and receives datagrams on one socket.
+* `UDPTransport` sends and receives datagrams on one socket.
   Oversized datagrams and bare CRLF keepalives are dropped. On Linux it
   sets ``IP_RECVERR``, so an ICMP port or host unreachable that arrives
-  after a send is reported through :attr:`Transport.on_unreachable`
+  after a send is reported through `Transport.on_unreachable`
   instead of being lost.
-* :class:`TCPTransport` keeps one connection per peer, opening it on first
+* `TCPTransport` keeps one connection per peer, opening it on first
   send. Connections the peer opens (when listening) are reused for the
   responses, as §18.2.2 asks. Streams are split into messages by
-  :class:`sipx.core.message.framing.StreamFramer`, and RFC 5626 pings get a pong.
-* :class:`TLSTransport` is TCP with TLS. It checks the certificate of every
+  `sipx.core.message.framing.StreamFramer`, and RFC 5626 pings get a pong.
+* `TLSTransport` is TCP with TLS. It checks the certificate of every
   server it connects to against the host name it was given.
 
-:func:`create_transport` builds one from its name (``udp``, ``tcp`` or ``tls``).
+`create_transport` builds one from its name (``udp``, ``tcp`` or ``tls``).
 
 Every connection attempt is bounded by ``connect_timeout`` and raises
-:class:`~sipx.core.errors.ConnectTimeout` when it expires; an unreachable or
+`ConnectTimeout` when it expires; an unreachable or
 silent peer cannot hang the caller.
 
 A TCP or TLS transport keeps at most ``limits.max_stream_connections``
@@ -38,23 +38,25 @@ stream connections stop being read (TCP backpressure) and UDP datagrams are
 dropped, which UDP senders already tolerate by retransmitting.
 
 Import everything from ``sipx.transport``; the submodules only split the
-code: ``base`` (Packet, Transport, :func:`resolve`), ``udp`` and ``stream``
+code: ``base`` (Packet, Transport, `resolve`), ``udp`` and ``stream``
 (TCP and TLS).
 
 All transports are async context managers. The constructor only takes the
 configuration; entering the block (or ``await transport.open()``) binds the
 UDP socket, or starts listening when a TCP transport got a local
-address::
+address:
 
-    async with UDPTransport(("0.0.0.0", 5060)) as transport:
-        await transport.send(data, ("192.0.2.10", 5060))
-        packet = await transport.receive()
+```text
+async with UDPTransport(("0.0.0.0", 5060)) as transport:
+    await transport.send(data, ("192.0.2.10", 5060))
+    packet = await transport.receive()
 
-    async with TCPTransport(connect_timeout=2.0) as transport:  # client only
-        await transport.send(data, ("192.0.2.10", 5060))
+async with TCPTransport(connect_timeout=2.0) as transport:  # client only
+    await transport.send(data, ("192.0.2.10", 5060))
 
-    async with TCPTransport(("0.0.0.0", 5060)) as transport:  # also a server
-        packet = await transport.receive()
+async with TCPTransport(("0.0.0.0", 5060)) as transport:  # also a server
+    packet = await transport.receive()
+```
 
 RFCs observed:
 
@@ -97,7 +99,7 @@ def create_transport(
 
     UDP binds ``local``, or a free port on all interfaces. TCP and TLS listen
     on ``local`` when given and otherwise only connect out. ``connect_timeout``
-    applies to those two, ``tls_*`` to :class:`TLSTransport`.
+    applies to those two, ``tls_*`` to `TLSTransport`.
 
     Raises:
         ValueError: ``name`` is none of them, or ``tls_*`` without ``tls``.

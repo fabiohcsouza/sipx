@@ -1,6 +1,6 @@
 """SIP header fields: an ordered collection plus typed Via and CSeq values.
 
-:class:`Headers` stores fields exactly as they appear on the wire: in order,
+`Headers` stores fields exactly as they appear on the wire: in order,
 with repeated names kept as separate fields, and with the name spelled as the
 sender spelled it. Lookups are case-insensitive and understand the compact
 forms from RFC 3261 §7.3.3 (``v`` is Via, ``f`` is From, and so on), so
@@ -8,11 +8,11 @@ forms from RFC 3261 §7.3.3 (``v`` is Via, ``f`` is From, and so on), so
 
 Every mutation validates its input. Names must be RFC 3261 tokens, values may
 not contain CR, LF or other control characters, and count and size are bounded
-by :class:`~sipx.core.limits.Limits`. A value from user code therefore cannot inject
+by `Limits`. A value from user code therefore cannot inject
 an extra header line, and a peer cannot make the collection grow without
 bound. A mutation that fails leaves the collection unchanged.
 
-:class:`Via` and :class:`CSeq` parse the two headers the transaction layer
+`Via` and `CSeq` parse the two headers the transaction layer
 depends on (RFC 3261 §20.42 and §20.16).
 
 RFCs observed:
@@ -102,7 +102,7 @@ def _field_size(name: str, value: str) -> int:
 
 
 type HeaderInput = Mapping[str, str | Sequence[str]] | Iterable[tuple[str, str]]
-"""Anything :class:`Headers` accepts: a mapping or ``(name, value)`` pairs.
+"""Anything `Headers` accepts: a mapping or ``(name, value)`` pairs.
 
 In a mapping a value may be a list, for a field that repeats: only the order
 of fields with the same name matters (RFC 3261 §7.3.1), and a list keeps it.
@@ -125,13 +125,15 @@ class Headers:
     """Ordered, case-insensitive, injection-safe collection of header fields.
 
     Build it from a mapping, with a list for a field that repeats, or from
-    ``(name, value)`` pairs when the exact order across names matters::
+    ``(name, value)`` pairs when the exact order across names matters:
 
-        Headers({"Subject": "hello", "Route": ["<sip:p1;lr>", "<sip:p2;lr>"]})
-        Headers([("Via", "SIP/2.0/UDP a;branch=z9hG4bK1"), ("Via", "SIP/2.0/UDP b")])
+    ```python
+    Headers({"Subject": "hello", "Route": ["<sip:p1;lr>", "<sip:p2;lr>"]})
+    Headers([("Via", "SIP/2.0/UDP a;branch=z9hG4bK1"), ("Via", "SIP/2.0/UDP b")])
+    ```
 
     Iterating yields ``(name, value)`` pairs in wire order. Indexing returns the
-    first value for a name; :meth:`get_all` returns every value.
+    first value for a name; `get_all` returns every value.
     """
 
     __slots__ = ("_fields", "_limits", "_size")
@@ -359,7 +361,7 @@ class Via:
     """One via-parm of a Via header (RFC 3261 §20.42).
 
     A single Via header value may hold several comma-separated via-parms;
-    :meth:`parse_all` returns one :class:`Via` for each.
+    `parse_all` returns one `Via` for each.
 
     Attributes:
         transport: ``"UDP"``, ``"TCP"``, ``"TLS"``, ... as written, upper-cased.
@@ -383,7 +385,7 @@ class Via:
 
     @classmethod
     def parse_all(cls, value: str) -> tuple[Via, ...]:
-        """Parse a Via header value into one :class:`Via` per via-parm."""
+        """Parse a Via header value into one `Via` per via-parm."""
         return tuple(cls._parse_one(part) for part in _split_commas(value))
 
     @classmethod

@@ -2,16 +2,16 @@
 
 On a stream there are no datagram boundaries: a message ends after its
 header block plus ``Content-Length`` body bytes, and the next one starts
-right after. :class:`StreamFramer` buffers what has arrived and returns each
-complete message as bytes; :func:`sipx.core.message.parse_message` then validates
+right after. `StreamFramer` buffers what has arrived and returns each
+complete message as bytes; `sipx.core.message.parse_message` then validates
 it.
 
 It also recognises the RFC 5626 keepalive: a double CRLF ping between
-messages is returned as :data:`PING` (the reader answers with a single CRLF),
+messages is returned as `PING` (the reader answers with a single CRLF),
 and a lone CRLF pong is dropped.
 
 A framing error cannot be recovered from, because the start of the next
-message is unknown. The caller must close the connection when :meth:`feed`
+message is unknown. The caller must close the connection when `feed`
 raises.
 
 RFCs observed:
@@ -27,9 +27,9 @@ from sipx.core.limits import DEFAULT_LIMITS, Limits
 from sipx.core.message.headers import canonical_name, parse_decimal
 
 PING = b"\r\n\r\n"
-"""Returned by :meth:`StreamFramer.feed` for an RFC 5626 keepalive ping."""
+"""Returned by `StreamFramer.feed` for an RFC 5626 keepalive ping."""
 PONG = b"\r\n"
-"""What to send back for a :data:`PING`."""
+"""What to send back for a `PING`."""
 
 
 class StreamFramer:

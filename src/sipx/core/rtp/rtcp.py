@@ -1,13 +1,13 @@
 """RTCP sender and receiver reports, SDES and BYE, sans-I/O.
 
-:func:`parse_rtcp` reads a compound packet into :class:`SenderReport`,
-:class:`ReceiverReport`, :class:`SourceDescription` and :class:`Bye` values;
-:func:`build_rtcp` writes them back. Packet types sipx.core does not model (APP,
+`parse_rtcp` reads a compound packet into `SenderReport`,
+`ReceiverReport`, `SourceDescription` and `Bye` values;
+`build_rtcp` writes them back. Packet types sipx.core does not model (APP,
 feedback, XR) are skipped, so a peer that sends them still gets its reports
 read. SDES keeps the CNAME item and ignores the others.
 
-:meth:`ReportBlock.from_stats` turns :class:`sipx.core.rtp.packet.ReceiveStats` into a
-reception report, and :func:`ntp_timestamp` / :func:`compact_ntp` produce
+`ReportBlock.from_stats` turns `sipx.core.rtp.packet.ReceiveStats` into a
+reception report, and `ntp_timestamp` / `compact_ntp` produce
 the clock fields and the LSR / DLSR values of RFC 3550 §6.4.1.
 
 RFCs observed:

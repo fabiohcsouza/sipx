@@ -3,19 +3,21 @@
 A digit reaches a call in one of two ways, and both end up as the same
 one-character string (``0-9``, ``*``, ``#``, ``A-D``):
 
-* RTP telephone-events (RFC 4733), the usual way. :class:`TelephoneEvent`
-  is the four-byte payload; :class:`DtmfReceiver` turns the stream of
+* RTP telephone-events (RFC 4733), the usual way. `TelephoneEvent`
+  is the four-byte payload; `DtmfReceiver` turns the stream of
   them (each press is many packets, the end packet sent three times) into
-  one digit per press. :class:`sipx.rtp.RtpSession` sends and receives
+  one digit per press. [`sipx.rtp.RtpSession`][sipx.rtp.RtpSession] sends and receives
   them with ``send_dtmf`` and ``receive_dtmf``.
 * SIP INFO requests (RFC 6086), for gear that cannot send telephone-events.
   No RFC defines the body; two formats are in use. ``application/dtmf-relay``
   (Cisco's, the common one) and ``application/dtmf`` (the bare digit).
-  :func:`dtmf_relay` writes the first, :func:`parse_dtmf_info` reads
-  either; the SIP side uses them::
+  `dtmf_relay` writes the first, `parse_dtmf_info` reads
+  either; the SIP side uses them:
 
-      Signal=5
-      Duration=160
+  ```python
+  Signal=5
+  Duration=160
+  ```
 
   Some phones send ``*`` and ``#`` as event codes ``10`` and ``11``; both
   spellings are read.

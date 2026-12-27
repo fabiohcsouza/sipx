@@ -1,11 +1,13 @@
 """The ``dialog`` event package (RFC 4235), sans-I/O: busy lamp field.
 
 A subscriber to ``Event: dialog`` gets NOTIFY bodies that list the calls of
-the watched user::
+the watched user:
 
-    ringing = DialogEntry("d1", "early", direction="recipient")
-    body = DialogInfo("sip:bob@example.com", 0, "full", (ringing,)).to_xml()
-    assert parse_dialog_info(body).dialogs == (ringing,)
+```python
+ringing = DialogEntry("d1", "early", direction="recipient")
+body = DialogInfo("sip:bob@example.com", 0, "full", (ringing,)).to_xml()
+assert parse_dialog_info(body).dialogs == (ringing,)
+```
 
 Only the attributes below are kept; targets, display names, the local identity
 and extensions are ignored.

@@ -34,6 +34,9 @@ Issues = "https://github.com/fabiohcsouza/sipx/issues"
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.sdist]
+exclude = ["docs/assets/js"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/sipx"]
 
@@ -52,6 +55,7 @@ dev = [
     "ty>=0.0.44",
 ]
 docs = [
+    "mkdocstrings-python>=2.0.12",
     "zensical==0.1.8",
     "zensical-folio==0.0.9",
 ]

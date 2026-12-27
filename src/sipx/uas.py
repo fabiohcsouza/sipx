@@ -1,12 +1,12 @@
-"""The UAS half of :class:`~sipx.AsyncUserAgent`: answering requests.
+"""The UAS half of [`AsyncUserAgent`][sipx.AsyncUserAgent]: answering requests.
 
 Incoming datagrams are parsed and matched to transactions; new requests
 go to the handler registered for their method, or get the built-in
 answer (OPTIONS 200, BYE/CANCEL/ACK/PRACK for known dialogs, 420, 482,
 491, 501). A request that does not parse gets 400, or 513 when too large,
 whenever it has a Via to answer through
-(:func:`~sipx.core.message.bad_request`). Offers inside a dialog are answered
-in :mod:`sipx.offers`. :meth:`~sipx.AsyncUserAgent.provisional` sends 1xx responses, reliably
+(`bad_request`). Offers inside a dialog are answered
+in `sipx.offers`. `provisional` sends 1xx responses, reliably
 with 100rel.
 
 RFCs observed:
@@ -77,12 +77,12 @@ _LOGGER = logging.getLogger("sipx")
 
 
 class Uas:
-    """The UAS methods of :class:`~sipx.AsyncUserAgent`."""
+    """The UAS methods of [`AsyncUserAgent`][sipx.AsyncUserAgent]."""
 
     def _background(
         self: AsyncUserAgent, coroutine: Coroutine[object, object, object]
     ) -> asyncio.Task[object]:
-        """:meth:`~sipx.AsyncUserAgent.spawn` for the library's own work.
+        """[`spawn`][sipx.AsyncUserAgent.spawn] for the library's own work.
 
         The peer may be gone by the time it sends: that is logged, and any
         other error is raised as from any task.
@@ -107,7 +107,7 @@ class Uas:
     ) -> Request | None:
         """Send a 1xx for an INVITE a handler is still answering.
 
-        Build ``response`` with :meth:`Response.for_request` and the same
+        Build ``response`` with [`Response.for_request`][sipx.Response.for_request] and the same
         ``to_tag`` the final response will use. Call it from the INVITE
         handler before returning the final response (RFC 3261 §13.3.1.1).
 

@@ -1,13 +1,13 @@
 """RTP packets and receive-side bookkeeping, sans-I/O.
 
-Everything here works on bytes and numbers; :mod:`sipx.rtp` moves them over
+Everything here works on bytes and numbers; [`sipx.rtp`][sipx.rtp] moves them over
 a socket.
 
-* :class:`RtpPacket` parses and builds the RTP fixed header, CSRCs, header
+* `RtpPacket` parses and builds the RTP fixed header, CSRCs, header
   extension and padding (RFC 3550 §5.1, §5.3.1).
-* :class:`ReceiveStats` tracks loss, reordering, duplicates and
+* `ReceiveStats` tracks loss, reordering, duplicates and
   interarrival jitter as RFC 3550 Appendix A describes.
-* :class:`JitterBuffer` reorders packets and releases one frame per ptime,
+* `JitterBuffer` reorders packets and releases one frame per ptime,
   with concealment on gaps.
 
 RFCs observed:
@@ -231,8 +231,8 @@ class Frame:
 class JitterBuffer:
     """Reorder packets and release one per ptime (fixed depth).
 
-    Playout starts once ``depth`` packets are buffered. :meth:`pop` then
-    returns the next packet in sequence, or a concealed :class:`Frame` when
+    Playout starts once ``depth`` packets are buffered. `pop` then
+    returns the next packet in sequence, or a concealed `Frame` when
     it is missing. Packets older than the playout point and duplicates are
     dropped; past ``max_packets`` the oldest are discarded. A new SSRC, or
     a sequence jump of more than ``max_packets`` either way, is a new

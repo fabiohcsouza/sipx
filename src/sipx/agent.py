@@ -1,45 +1,49 @@
-"""The asyncio SIP user agent: :class:`AsyncUserAgent`.
+"""The asyncio SIP user agent: [`AsyncUserAgent`][sipx.AsyncUserAgent].
 
-:class:`AsyncUserAgent` puts the sans-I/O pieces together over one transport.
+[`AsyncUserAgent`][sipx.AsyncUserAgent] puts the sans-I/O pieces together over one transport.
 As a UAC it sends requests and returns the final response, the way
-``httpx.AsyncClient`` does for HTTP::
+``httpx.AsyncClient`` does for HTTP:
 
-    async with AsyncUserAgent("sip:alice@example.com") as ua:
-        response = await ua.options("sip:bob@example.com")
-        print(response.status_code, response.reason)
+```python
+async with AsyncUserAgent("sip:alice@example.com") as ua:
+    response = await ua.options("sip:bob@example.com")
+    print(response.status_code, response.reason)
+```
 
 Provisional responses are kept in ``response.history``, followed by any
 401/407 challenges that ``auth`` answered. ``event_hooks`` run on every
 request and response, sent or received.
 
-As a UAS it answers requests with handlers registered per method::
+As a UAS it answers requests with handlers registered per method:
 
-    @ua.on("MESSAGE")
-    async def handle(request: Request) -> int:
-        return 200
+```python
+@ua.on("MESSAGE")
+async def handle(request: Request) -> int:
+    return 200
+```
 
 Without a handler, OPTIONS gets ``200 OK`` with ``Allow`` and other methods
 ``501 Not Implemented``. BYE and CANCEL for dialogs and INVITEs this client
 knows are answered automatically.
 
-Inside a dialog, :meth:`Call.reinvite`, :meth:`~Call.update`,
-:meth:`~Call.hold` and :meth:`~Call.resume` send new offers.
-Re-offers from the peer go to :meth:`Call.on_offer`, or for a dialog
-without a :class:`Call` to the ``"INVITE"`` or ``"UPDATE"`` handler.
+Inside a dialog, [`Call.reinvite`][sipx.Call.reinvite], [`update`][sipx.Call.update],
+[`hold`][sipx.Call.hold] and [`resume`][sipx.Call.resume] send new offers.
+Re-offers from the peer go to [`Call.on_offer`][sipx.Call.on_offer], or for a dialog
+without a [`Call`][sipx.Call] to the ``"INVITE"`` or ``"UPDATE"`` handler.
 Without either they are answered from this side's last SDP, mirroring hold
-and resume (:func:`sipx.core.sdp.answer_update`). Crossing offers get ``491``
+and resume (`sipx.core.sdp.answer_update`). Crossing offers get ``491``
 and are retried after the random wait of RFC 3261 §14.1.
 
 The class is split by job; each part is a mixin in its own module:
 
- * :mod:`sipx.settings`: :class:`Settings` and the hook types.
- * :mod:`sipx.routing`: destination, Via, Contact (RFC 3581).
- * :mod:`sipx.uas`: receiving and answering requests.
- * :mod:`sipx.offers`: answering re-offers.
- * :mod:`sipx.invite`: INVITE dialogs, re-offers, session timers.
+ * `sipx.settings`: [`Settings`][sipx.Settings] and the hook types.
+ * `sipx.routing`: destination, Via, Contact (RFC 3581).
+ * `sipx.uas`: receiving and answering requests.
+ * `sipx.offers`: answering re-offers.
+ * `sipx.invite`: INVITE dialogs, re-offers, session timers.
  * this module: lifecycle, sending requests and the transaction plumbing.
 
-Each live transaction has a task for its timers (:mod:`sipx.core.transaction`).
+Each live transaction has a task for its timers (`sipx.core.transaction`).
 
 RFCs observed here:
 
@@ -104,17 +108,25 @@ _TO_PARAMS_IGNORED = frozenset({"lr", "maddr", "method", "transport", "ttl"})  #
 class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
     """Asynchronous SIP user agent (UAC and UAS) over one transport.
 
+    Example:
+
+    ```python
+    async with AsyncUserAgent("sip:1001@pbx.example.com", auth=("1001", password)) as ua:
+        async with ua.register() as registration:
+            print(registration.expires)
+    ```
+
     Args:
         aor: the address of record, ``"sip:1001@pbx.example.com"``: From of
             every request and the default registrar's domain.
         auth: credentials for 401/407 challenges (RFC 8760), a
-            ``(username, password)`` tuple or an :class:`AuthDigest`.
+            ``(username, password)`` tuple or an [`AuthDigest`][sipx.AuthDigest].
         event_hooks: ``{"request": [...], "response": [...], ...}``, keyed
-            by :data:`HookEvent`. Hooks receive the message and may be sync
+            by [`HookEvent`][sipx.HookEvent]. Hooks receive the message and may be sync
             or async.
-        options: any other :class:`Settings` field, ``transport="tcp"``,
+        options: any other [`Settings`][sipx.Settings] field, ``transport="tcp"``,
             ``local_address=("0.0.0.0", 5060)``, ``timeout=10`` and so on.
-            The result is :attr:`settings`.
+            The result is `settings`.
     """
 
     def __init__(
@@ -203,7 +215,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
 
     @property
     def is_closed(self) -> bool:
-        """``True`` before :meth:`open` and after :meth:`aclose`."""
+        """``True`` before `open` and after `aclose`."""
         return self._transport is None
 
     @property
@@ -263,17 +275,17 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
     def on(self, method: str) -> Callable[[Handler], Handler]:
         """Decorator registering an async handler for incoming ``method``.
 
-        The handler returns a :class:`Response`, a status code, a
+        The handler returns a [`Response`][sipx.Response], a status code, a
         ``(status, reason)`` pair, or ``None`` for ``200 OK``. Outside a
         dialog the To tag is added when the response has none. An exception
-        derived from :class:`SipError` or :class:`ValueError` becomes ``500``.
+        derived from [`SipError`][sipx.SipError] or `ValueError` becomes ``500``.
 
         ``"INVITE"`` is the message level: it gets the raw request and
         builds the answer, as a proxy or redirect server does. It also gets
-        the re-INVITEs of dialogs without a :class:`Call`;
-        ``request.to_tag`` is set for those. :meth:`on_call` is the app
+        the re-INVITEs of dialogs without a [`Call`][sipx.Call];
+        ``request.to_tag`` is set for those. `on_call` is the app
         level and takes the same slot, so registering both raises
-        :class:`ValueError`.
+        `ValueError`.
         """
 
         def register(handler: Handler) -> Handler:
@@ -366,7 +378,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
     ) -> Response:
         """Send a request and return its final response.
 
-        ``str`` bodies are UTF-8 encoded. For INVITE use :meth:`call`,
+        ``str`` bodies are UTF-8 encoded. For INVITE use `call`,
         which also creates the dialog and sends the ACK.
 
         Raises:
@@ -397,7 +409,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
     async def _send(
         self, request: Request, timeout: float | None, history: list[Response]
     ) -> Response:
-        """Do :meth:`send`; ``history`` is filled in even when it raises."""
+        """Do `send`; ``history`` is filled in even when it raises."""
         tried = [request.uri]
         while True:
             response = await self._authenticated(request, timeout, history)
@@ -527,7 +539,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
         ``ua.request("REGISTER", uri)``.
 
         ``keepalive`` sends a CRLF ping to the registrar every that many
-        seconds (RFC 5626). Close the returned :class:`Registration` (or
+        seconds (RFC 5626). Close the returned [`Registration`][sipx.Registration] (or
         use ``async with``) to unregister.
 
         A ``Service-Route`` in the 2xx becomes the Route of new requests
@@ -562,7 +574,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
         """Subscribe to ``event`` at ``uri`` and keep it refreshed (RFC 6665).
 
         NOTIFYs are answered and queued on the returned
-        :class:`Subscription`.
+        [`Subscription`][sipx.Subscription].
 
         Raises:
             ParseError: ``event`` is not a valid Event value.
@@ -778,12 +790,14 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
         NOTIFY after the 200 of a SUBSCRIBE, audio after the 200 of an
         INVITE, the new call a REFER asks for. The agent keeps a reference
         (a bare ``asyncio.create_task`` can be garbage collected while it
-        runs) and :meth:`aclose` cancels whatever is still running::
+        runs) and `aclose` cancels whatever is still running:
 
-            @ua.on("MESSAGE")
-            async def on_message(request):
-                ua.spawn(reply(request.from_address.uri, request.text()))
-                return 202
+        ```python
+        @ua.on("MESSAGE")
+        async def on_message(request):
+            ua.spawn(reply(request.from_address.uri, request.text()))
+            return 202
+        ```
         """
         task = asyncio.ensure_future(coroutine)
         self._tasks.add(task)

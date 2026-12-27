@@ -4,14 +4,16 @@ A UAS that sends ``Require: 100rel`` and an ``RSeq`` on a 1xx wants that
 response acknowledged with PRACK, typically because it carries the SDP
 answer for early media. The UAC sends PRACK inside the early dialog, with
 ``RAck: <RSeq> <CSeq number> <CSeq method>``, for each new reliable 1xx in
-RSeq order::
+RSeq order:
 
-    if is_reliable(response) and tracker.accept(response):
-        prack = make_prack(early_dialog, response)
+```python
+if is_reliable(response) and tracker.accept(response):
+    prack = make_prack(early_dialog, response)
+```
 
-:class:`sipx.AsyncUserAgent` does this for every INVITE it sends (and
+[`sipx.AsyncUserAgent`][sipx.AsyncUserAgent] does this for every INVITE it sends (and
 advertises ``Supported: 100rel``). As a UAS it sends reliable 1xx through
-:meth:`sipx.AsyncUserAgent.provisional` and matches each PRACK by its RAck.
+`sipx.AsyncUserAgent.provisional` and matches each PRACK by its RAck.
 
 RFCs observed:
 
@@ -118,7 +120,7 @@ class RSeqTracker:
 def make_prack(dialog: Dialog, response: Response) -> Request:
     """PRACK for reliable provisional ``response`` inside its early dialog.
 
-    Via is left to the driver, as for any :meth:`Dialog.create_request`.
+    Via is left to the driver, as for any `Dialog.create_request`.
 
     Raises:
         ParseError: the response has no valid RSeq.

@@ -2,15 +2,15 @@
 
 Three types cover every address that appears in a SIP message:
 
-* :class:`URI` is a ``sip:`` or ``sips:`` URI (RFC 3261 §19.1).
-* :class:`TelURI` is a ``tel:`` URI (RFC 3966).
-* :class:`NameAddress` is the ``"Display" <uri>;param`` form used by From, To,
+* [`URI`][sipx.URI] is a ``sip:`` or ``sips:`` URI (RFC 3261 §19.1).
+* [`TelURI`][sipx.TelURI] is a ``tel:`` URI (RFC 3966).
+* [`NameAddress`][sipx.NameAddress] is the ``"Display" <uri>;param`` form used by From, To,
   Contact, Route and similar headers (RFC 3261 §20.10).
 
 Parsing is strict. Components are validated against the RFC 3261 character
 sets, control characters are rejected (they would allow header injection),
 percent-encoding must be well formed and sizes are bounded by
-:class:`~sipx.core.limits.Limits`. Values are kept exactly as written, still
+`Limits`. Values are kept exactly as written, still
 percent-encoded, so ``to_wire()`` reproduces the input byte for byte.
 
 Equality follows RFC 3261 §19.1.4 rather than string comparison: scheme and
@@ -240,9 +240,11 @@ def _normalize_percent(value: str) -> str:
 class URI:
     """A ``sip:`` or ``sips:`` URI.
 
-    Build one from text with :meth:`parse`, or from parts::
+    Build one from text with `parse`, or from parts:
 
-        URI(scheme="sip", user="alice", host="example.com", parameters=[("lr", None)])
+    ```python
+    URI(scheme="sip", user="alice", host="example.com", parameters=[("lr", None)])
+    ```
 
     Attributes:
         scheme: ``"sip"`` or ``"sips"``, always lower case.
@@ -394,14 +396,14 @@ class URI:
 
     @property
     def default_port(self) -> int:
-        """The port to use when :attr:`port` is ``None``: 5060 or 5061."""
+        """The port to use when `port` is ``None``: 5060 or 5061."""
         return _DEFAULT_PORTS[self.scheme]
 
     def get_parameter(self, name: str) -> str | None:
         """Return the first value of parameter ``name`` (case-insensitive).
 
         Returns ``None`` both for a missing parameter and for a flag such as
-        ``;lr``. Use :meth:`has_parameter` to tell them apart.
+        ``;lr``. Use `has_parameter` to tell them apart.
         """
         name = name.lower()
         return next(
@@ -697,8 +699,8 @@ class NameAddress:
     parameters after ``>`` belong to the header, not to the URI.
 
     A Contact of ``*`` (used to remove all registrations) is represented with
-    ``wildcard=True`` and no URI: check :attr:`wildcard` before reading
-    :attr:`uri` of a Contact.
+    ``wildcard=True`` and no URI: check `wildcard` before reading
+    `uri` of a Contact.
     """
 
     _uri: URI | None
@@ -752,7 +754,7 @@ class NameAddress:
         a URI with parameters must be bracketed (RFC 3261 §20).
 
         With ``tel_domain``, a ``tel:`` URI is read as its ``user=phone`` SIP
-        URI at that domain (:func:`tel_to_sip`), and ``to_wire()`` still
+        URI at that domain (`tel_to_sip`), and ``to_wire()`` still
         writes the ``tel:`` URI; without it, it is an error.
 
         Raises:
@@ -792,7 +794,7 @@ class NameAddress:
         )._keeping_tel(value[left + 1 : right])
 
     def _keeping_tel(self, text: str) -> NameAddress:
-        """Write a ``tel:`` URI back as it came, not as :attr:`uri` reads it."""
+        """Write a ``tel:`` URI back as it came, not as `uri` reads it."""
         if text[:4].lower() == "tel:":
             object.__setattr__(self, "_tel", text)
         return self
@@ -823,7 +825,7 @@ class NameAddress:
         """The address. Every name-address has one except the ``*`` Contact.
 
         Raises:
-            ValueError: this is the ``*`` Contact (:attr:`wildcard`).
+            ValueError: this is the ``*`` Contact (`wildcard`).
         """
         if self._uri is None:
             raise ValueError("the '*' Contact has no URI")

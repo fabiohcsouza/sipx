@@ -51,9 +51,9 @@ def create_audio_offer(
     Args:
         address: local IP literal that receives RTP.
         port: local RTP port.
-        codecs: codec names from :data:`STATIC_CODECS` (``"PCMU"``), ``"opus"``
-            (:data:`OPUS`), or
-            :class:`Codec` objects for dynamic formats, in preference order.
+        codecs: codec names from `STATIC_CODECS` (``"PCMU"``), ``"opus"``
+            (`OPUS`), or
+            `Codec` objects for dynamic formats, in preference order.
         telephone_event: payload type for RFC 4733 DTMF events 0-16, or
             ``None`` to leave DTMF out. Events run on the audio clock, so a
             codec with another RTP clock (Opus, 48 kHz) gets its own
@@ -304,7 +304,7 @@ def answer_update(
     answer differs from ``previous``.
 
     Args:
-        codecs: the codecs we support, as for :func:`create_audio_answer`;
+        codecs: the codecs we support, as for `create_audio_answer`;
             ``None`` means those of the section in ``previous``.
         telephone_event: accept RFC 4733 events when offered.
         holding: this side has the peer on hold, so the answer never goes

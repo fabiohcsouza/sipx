@@ -65,7 +65,24 @@ transfer result: 200
 now talking to carol
 ```
 
-![SIP ladder of a blind transfer on the side that asks for it: the call, REFER, 202 Accepted, two NOTIFY each answered with 200 OK, then BYE](../assets/images/ladder-transfer.svg)
+```mermaid
+sequenceDiagram
+  participant A as sipx
+  participant B as Peer
+  participant C as Target
+  Note over A,B: call established
+  A->>B: REFER (Refer-To: Target)
+  B-->>A: 202 Accepted
+  B->>A: NOTIFY (100 Trying)
+  A-->>B: 200 OK
+  B->>C: INVITE
+  C-->>B: 200 OK
+  B->>C: ACK
+  B->>A: NOTIFY (200 OK)
+  A-->>B: 200 OK
+  A->>B: BYE
+  B-->>A: 200 OK
+```
 
 After the `202`, the `NOTIFY` requests report how the new call goes: first that
 it is being tried, then its final status.

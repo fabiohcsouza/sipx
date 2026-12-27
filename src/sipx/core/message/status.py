@@ -1,4 +1,4 @@
-"""SIP status codes, reason phrases and methods, in the style of :mod:`http`.
+"""SIP status codes, reason phrases and methods, in the style of `http`.
 
 Values come from the IANA "Session Initiation Protocol (SIP) Parameters"
 registry. Status codes from the following RFCs are all observed:
@@ -25,14 +25,16 @@ registry. Status codes from the following RFCs are all observed:
  * RFC 8688: A SIP Response Code for Rejected Calls
  * RFC 8876: Non-interactive Emergency Calls
 
-Example::
+Example:
 
-    >>> SIPStatus.BUSY_HERE
-    <SIPStatus.BUSY_HERE: 486>
-    >>> SIPStatus(486).phrase
-    'Busy Here'
-    >>> SIPStatus.BUSY_HERE.is_client_error
-    True
+```python
+>>> SIPStatus.BUSY_HERE
+<SIPStatus.BUSY_HERE: 486>
+>>> SIPStatus(486).phrase
+'Busy Here'
+>>> SIPStatus.BUSY_HERE.is_client_error
+True
+```
 """
 
 from __future__ import annotations

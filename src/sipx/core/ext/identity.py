@@ -3,36 +3,40 @@
 Readers for the headers that say who is calling and how the call got here,
 and the pieces a UA needs to call anonymously:
 
-* :func:`asserted_identities` and :func:`preferred_identities`: the
-  :class:`Identity` values (SIP or ``tel:`` URI) of the
+* `asserted_identities` and `preferred_identities`: the
+  `Identity` values (SIP or ``tel:`` URI) of the
   ``P-Asserted-Identity`` a trusted proxy sets and the
   ``P-Preferred-Identity`` a UA asks for (RFC 3325). Trust the asserted one
   only when the message came from a proxy you trust.
-* :func:`privacy`: the ``Privacy`` values (RFC 3323, RFC 3325 ``id``).
-  :data:`ANONYMOUS` is the From to use when hiding the caller.
-* :func:`history_info`: the ``History-Info`` entries (RFC 7044), in order,
+* `privacy`: the ``Privacy`` values (RFC 3323, RFC 3325 ``id``).
+  `ANONYMOUS` is the From to use when hiding the caller.
+* `history_info`: the ``History-Info`` entries (RFC 7044), in order,
   with the index, the cause from the embedded ``Reason`` and the ``rc``,
   ``mp`` or ``np`` tag.
-* :func:`diversions`: the ``Diversion`` entries (RFC 5806), newest first.
+* `diversions`: the ``Diversion`` entries (RFC 5806), newest first.
 
 Identity
 --------
 
-The calling side sends the headers with the call::
+The calling side sends the headers with the call:
 
-    call = await ua.call(uri, offer, headers={
-        "From": ANONYMOUS,
-        "Privacy": "id",
-        "P-Preferred-Identity": "<sip:alice@example.com>",
-    })
+```python
+call = await ua.call(uri, offer, headers={
+    "From": ANONYMOUS,
+    "Privacy": "id",
+    "P-Preferred-Identity": "<sip:alice@example.com>",
+})
+```
 
-The called side reads them from the INVITE::
+The called side reads them from the INVITE:
 
-    @ua.on_call
-    async def incoming(call: IncomingCall) -> None:
-        hidden = "id" in privacy(call.request)
-        asserted = asserted_identities(call.request)  # from a trusted proxy
-        wanted = preferred_identities(call.request)  # what the caller asked
+```python
+@ua.on_call
+async def incoming(call: IncomingCall) -> None:
+    hidden = "id" in privacy(call.request)
+    asserted = asserted_identities(call.request)  # from a trusted proxy
+    wanted = preferred_identities(call.request)  # what the caller asked
+```
 
 RFCs observed:
 

@@ -8,17 +8,17 @@ counters.
 
 Create a dialog from the request and response that established it:
 
-* UAC side: :meth:`Dialog.from_uac` with the request sent and a 1xx-with-tag
+* UAC side: `Dialog.from_uac` with the request sent and a 1xx-with-tag
   (early dialog) or 2xx (confirmed) response received.
-* UAS side: :meth:`Dialog.from_uas` with the request received and the 1xx or
+* UAS side: `Dialog.from_uas` with the request received and the 1xx or
   2xx response about to be sent (it must carry the local To tag).
 
-Then build requests with :meth:`Dialog.create_request` and feed incoming ones
-to :meth:`Dialog.receive_request`, which enforces the increasing remote CSeq
+Then build requests with `Dialog.create_request` and feed incoming ones
+to `Dialog.receive_request`, which enforces the increasing remote CSeq
 and applies target refreshes. Via is not added: it belongs to the transport
 hop and is the driver's job.
 
-:func:`dialog_id_of` computes the key of the dialog a message belongs to, so
+`dialog_id_of` computes the key of the dialog a message belongs to, so
 a driver can keep dialogs in a dict.
 
 RFCs observed:
@@ -97,7 +97,7 @@ class Dialog:
     """State of one dialog (§12.1).
 
     Attributes:
-        id: the :class:`DialogId`.
+        id: the `DialogId`.
         state: ``"early"``, ``"confirmed"`` or ``"terminated"``.
         local: our From/To value, with our tag.
         remote: the peer's From/To value, with its tag.
@@ -195,7 +195,7 @@ class Dialog:
         ``response`` is the 1xx or 2xx being sent; its To tag is our tag.
 
         Raises:
-            DialogError: as for :meth:`from_uac`.
+            DialogError: as for `from_uac`.
         """
         with _malformed():
             if not 101 <= response.status_code < 300:
@@ -271,7 +271,7 @@ class Dialog:
         Returns ``False`` when the CSeq is not higher than the last one seen;
         the caller should answer ``500 Server Internal Error``. ACK and CANCEL
         reuse their INVITE's CSeq and are always accepted. A target refresh
-        request with a Contact updates :attr:`remote_target`.
+        request with a Contact updates `remote_target`.
         """
         with _malformed():
             if request.method not in ("ACK", "CANCEL"):

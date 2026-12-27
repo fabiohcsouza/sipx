@@ -1,10 +1,10 @@
 """Calls: INVITE dialogs and what happens inside them.
 
-:meth:`~Calls.invite` creates the dialog (PRACK for reliable provisionals,
+`invite` creates the dialog (PRACK for reliable provisionals,
 422 retry for session timers), then ``ack``, ``bye``, ``cancel``,
 ``reinvite``, ``update``, ``info``, ``hold`` and ``resume`` act on it.
 Re-offers handle glare (491, RFC 3261 §14.1), and the RFC 4028 session
-timer refreshes the call or ends it. Mixed into :class:`~sipx.AsyncUserAgent`.
+timer refreshes the call or ends it. Mixed into [`AsyncUserAgent`][sipx.AsyncUserAgent].
 
 RFCs observed:
 
@@ -69,7 +69,7 @@ _CANCEL_GRACE = 1.0  # seconds a closing agent waits for its CANCELs
 
 
 class Calls:
-    """The INVITE dialog methods of :class:`~sipx.AsyncUserAgent`."""
+    """The INVITE dialog methods of [`AsyncUserAgent`][sipx.AsyncUserAgent]."""
 
     async def _invite(
         self: AsyncUserAgent,
@@ -88,12 +88,12 @@ class Calls:
         With ``settings.session_expires`` it also proposes a session timer
         (RFC 4028). A 422 is retried once with the peer's ``Min-SE``, with
         or without that setting.
-        A 2xx creates a dialog in :attr:`dialogs` and, unless ``ack=False``,
-        is acknowledged at once. With ``ack=False`` call :meth:`_ack` yourself,
+        A 2xx creates a dialog in `dialogs` and, unless ``ack=False``,
+        is acknowledged at once. With ``ack=False`` call `_ack` yourself,
         for example to send an SDP answer in the ACK. If nobody answers
         within ``timeout`` (``settings.invite_timeout``) the INVITE is
         cancelled and the 487 is returned; an answer that comes too late is
-        ended with BYE and raises :class:`SipTimeoutError`.
+        ended with BYE and raises [`SipTimeoutError`][sipx.SipTimeoutError].
         """
         started = asyncio.get_running_loop().time()
         fields = Headers(headers)
@@ -173,11 +173,11 @@ class Calls:
     ) -> Call:
         """Place a call and return it once answered (RFC 3261 §13.2).
 
-        ``sdp`` is the offer, or a :class:`MediaSession` that makes the offer
-        and accepts the answer (RFC 3264). The :class:`Call` holds the
+        ``sdp`` is the offer, or a [`MediaSession`][sipx.MediaSession] that makes the offer
+        and accepts the answer (RFC 3264). The [`Call`][sipx.Call] holds the
         dialog and the peer's SDP answer. Provisional responses, early
         media in a 183 among them, reach the ``"provisional"`` event hook
-        as they arrive. ``on_offer`` is set as :meth:`Call.on_offer`.
+        as they arrive. ``on_offer`` is set as [`Call.on_offer`][sipx.Call.on_offer].
 
         Raises:
             StatusError: the final response was not 2xx; it is
@@ -185,7 +185,7 @@ class Calls:
             SipTimeoutError: nobody answered at all.
             ParseError: the session refused the answer; the call got a BYE.
 
-        Each of these errors has the call's :class:`CallReport` in
+        Each of these errors has the call's [`CallReport`][sipx.CallReport] in
         ``error.report``.
         """
         if isinstance(sdp, bytes | str):
@@ -225,11 +225,11 @@ class Calls:
     ) -> Callable[[IncomingCall], Awaitable[object]]:
         """Decorator: answer new incoming calls with ``handler``.
 
-        ``handler`` gets an :class:`IncomingCall` and runs as its own task,
+        ``handler`` gets an [`IncomingCall`][sipx.IncomingCall] and runs as its own task,
         so it may keep going after answering (to play media, then hang up).
         It takes the slot of an ``"INVITE"`` handler, so registering both
-        raises :class:`ValueError`. Offers inside the call go to
-        :meth:`Call.on_offer`.
+        raises `ValueError`. Offers inside the call go to
+        [`Call.on_offer`][sipx.Call.on_offer].
         """
 
         async def on_invite(request: Request) -> Response:
@@ -282,7 +282,7 @@ class Calls:
 
         ``headers`` and ``body`` go into the BYE, for example a Reason
         header (RFC 3326) or an encapsulated ISUP REL (SIP-I, RFC 3204).
-        ``by`` and ``why`` are for the call's :class:`CallReport`. A 2xx of
+        ``by`` and ``why`` are for the call's [`CallReport`][sipx.CallReport]. A 2xx of
         ours is given its ACK, or 64*T1, first.
         """
         dialog = (
@@ -328,7 +328,7 @@ class Calls:
 
         Unlike a re-INVITE it needs no ACK and is answered at once; with no
         body it only refreshes the dialog. Glare and failures are handled as
-        for :meth:`_reinvite`.
+        for `_reinvite`.
         """
         dialog = self._as_dialog(response_or_dialog)
         return await self._offer(dialog, "UPDATE", body, content_type, headers, timeout)

@@ -1,14 +1,16 @@
-"""SIP trace without credentials: :func:`redact`.
+"""SIP trace without credentials: [`redact`][sipx.redact].
 
-The event hooks of :class:`~sipx.AsyncUserAgent` see every message, and
-``message.to_bytes()`` gives its raw form. Print it through :func:`redact`::
+The event hooks of [`AsyncUserAgent`][sipx.AsyncUserAgent] see every message, and
+``message.to_bytes()`` gives its raw form. Print it through [`redact`][sipx.redact]:
 
-    def trace(message):
-        print(sipx.redact(message))
+```python
+def trace(message):
+    print(sipx.redact(message))
 
-    events = ("request", "provisional", "response",
-              "incoming_request", "outgoing_response")
-    ua = sipx.AsyncUserAgent(aor, event_hooks={name: [trace] for name in events})
+events = ("request", "provisional", "response",
+          "incoming_request", "outgoing_response")
+ua = sipx.AsyncUserAgent(aor, event_hooks={name: [trace] for name in events})
+```
 """
 
 from __future__ import annotations

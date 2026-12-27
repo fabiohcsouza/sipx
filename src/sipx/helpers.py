@@ -115,7 +115,7 @@ def _with_received(response: Response, request: Request, source: Address) -> Res
 
 
 def _reply(request: Request, value: Reply, to_tag: str | None) -> Response:
-    """Turn what a handler returned into a :class:`Response`.
+    """Turn what a handler returned into a [`Response`][sipx.Response].
 
     ``to_tag`` goes on the To header unless the handler set one already
     (RFC 3261 §8.2.6.2).
@@ -198,7 +198,7 @@ class Opening[T: AbstractAsyncContextManager[Any]](Coroutine[Any, Any, T]):
 def opening[**P, T: AbstractAsyncContextManager[Any]](
     method: Callable[P, Coroutine[Any, Any, T]],
 ) -> Callable[P, Opening[T]]:
-    """Make an ``async def`` that returns a handle return an :class:`Opening`."""
+    """Make an ``async def`` that returns a handle return an `Opening`."""
 
     @functools.wraps(method)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> Opening[T]:
