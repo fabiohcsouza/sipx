@@ -52,7 +52,7 @@ dev = [
 ]
 docs = [
     "zensical==0.1.8",
-    "zensical-folio==0.0.8",
+    "zensical-folio==0.0.9",
 ]
 
 [tool.ruff]
