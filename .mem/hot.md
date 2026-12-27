@@ -39,5 +39,5 @@
 - Timeline is central evidence layer; verdict is first-class; artifacts: timeline JSONL, WAV, transcript JSON, PCAP, reports.
 - Secrets policy: no private proxy/account/password values in repo files; redact `Authorization`/`Proxy-Authorization`/`a=crypto` in any printed SIP.
 - Validation gates: `uv run pytest tests apps`, `ruff check .`, `ruff format --check .`, `uv run ty check` (system `python -m ty` is unavailable; use uv).
-- CI: `.github/workflows/ci.yml` (uv sync, CLI smoke, ruff, ty, pytest, build), `asterisk.yml` (opt-in lab), `create-release.yml` (published release after CI on `master`), `release.yml` (PyPI trusted publishing for root `sipx` only; `workflow_dispatch` + `skip-existing`). `origin` is `https://github.com/oornnery/sipx.git`; `v4.0.0` on PyPI and GitHub releases.
+- CI: `.github/workflows/ci.yml` (uv sync, CLI smoke, ruff, ty, pytest, build), `asterisk.yml` (opt-in lab), `create-release.yml` (published release after CI on `master`), `release.yml` (PyPI trusted publishing for root `sipx` only; `workflow_dispatch` + `skip-existing`). `origin` is `https://github.com/fabiohcsouza/sipx.git`; `v4.0.0` on PyPI and GitHub releases.
 - Tests run with plain `pytest`; async tests use `asyncio.run` or `pytest_asyncio` where configured.

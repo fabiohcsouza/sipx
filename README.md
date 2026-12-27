@@ -1,12 +1,12 @@
 # sipx
 
-[![lint](https://img.shields.io/github/actions/workflow/status/oornnery/sipx/lint.yml?branch=master&label=lint)](https://github.com/oornnery/sipx/actions/workflows/lint.yml)
-[![test](https://img.shields.io/github/actions/workflow/status/oornnery/sipx/test.yml?branch=master&label=test)](https://github.com/oornnery/sipx/actions/workflows/test.yml)
-[![release](https://img.shields.io/github/v/release/oornnery/sipx)](https://github.com/oornnery/sipx/releases/latest)
+[![lint](https://img.shields.io/github/actions/workflow/status/fabiohcsouza/sipx/lint.yml?branch=master&label=lint)](https://github.com/fabiohcsouza/sipx/actions/workflows/lint.yml)
+[![test](https://img.shields.io/github/actions/workflow/status/fabiohcsouza/sipx/test.yml?branch=master&label=test)](https://github.com/fabiohcsouza/sipx/actions/workflows/test.yml)
+[![release](https://img.shields.io/github/v/release/fabiohcsouza/sipx)](https://github.com/fabiohcsouza/sipx/releases/latest)
 [![PyPI](https://img.shields.io/pypi/v/sipx)](https://pypi.org/project/sipx/)
 [![Python](https://img.shields.io/pypi/pyversions/sipx)](https://pypi.org/project/sipx/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/sipx)](https://pypistats.org/packages/sipx)
-[![license](https://img.shields.io/github/license/oornnery/sipx)](https://github.com/oornnery/sipx/blob/master/LICENSE)
+[![license](https://img.shields.io/github/license/fabiohcsouza/sipx)](https://github.com/fabiohcsouza/sipx/blob/master/LICENSE)
 
 SIP for Python: a sans-I/O protocol core and an asyncio user agent. One class,
 `AsyncUserAgent`, is both client and server on one socket. It needs Python 3.14
@@ -364,8 +364,8 @@ it teaches an agent such as Claude Code to use the library and the command, with
 the API, how to test without a server and what to look at when a call fails.
 
 ```bash
-npx skills add oornnery/sipx        # this project
-npx skills add oornnery/sipx -g     # every project of your user
+npx skills add fabiohcsouza/sipx        # this project
+npx skills add fabiohcsouza/sipx -g     # every project of your user
 ```
 
 Without Node, copy `skills/sipx/` to `~/.claude/skills/`, or to
