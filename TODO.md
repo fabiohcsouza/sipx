@@ -10,6 +10,7 @@ Nothing.
 ## Done
 
 - [x] #52 the documentation site
+- [x] `scripts/screens.py` stops on a busy port and skips fitted pictures (5.0.16)
 - [x] the late `487` in the hooks, the address for a local peer, peers that are
   gone (5.0.15)
 - [x] links to `fabiohcsouza/sipx` in the package (5.0.14)

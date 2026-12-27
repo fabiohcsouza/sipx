@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 5.0.16 - 2026-12-27
 
 ### Changed
 
@@ -8,6 +8,7 @@
   `sipx.rtp` and `sipx.bench`, which now use Markdown and have examples.
 - The SIP ladders of the guides are Mermaid diagrams, drawn with a local copy.
 - The README is short and points to the site.
+- The package metadata links to the documentation site.
 
 ## 5.0.15 - 2026-12-27
 
