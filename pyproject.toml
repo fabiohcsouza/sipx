@@ -26,8 +26,8 @@ tui = ["tuitela>=0.3.11,<0.4"]  # the live screens of the command line
 sipx = "sipx.cli:main"
 
 [project.urls]
-Repository = "https://github.com/oornnery/sipx"
-Issues = "https://github.com/oornnery/sipx/issues"
+Repository = "https://github.com/fabiohcsouza/sipx"
+Issues = "https://github.com/fabiohcsouza/sipx/issues"
 
 [build-system]
 requires = ["hatchling>=1.27"]

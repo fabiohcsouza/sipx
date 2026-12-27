@@ -1,7 +1,7 @@
 # TODO
 
 The v5 rebuild. Each item is an issue in the `v5` milestone; the board is
-<https://github.com/users/oornnery/projects/12>. Work lands on `dev`.
+<https://github.com/users/fabiohcsouza/projects/12>. Work lands on `dev`.
 
 ## Pending
 

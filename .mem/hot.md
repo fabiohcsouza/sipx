@@ -4,7 +4,7 @@
 - Project name in `pyproject.toml`: `sipx`; public package/import name `sipx`; CLI command `sipx`.
 - Python requirement: `>=3.14`.
 - Dev deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `ruff`, `ty`, `taskipy`, `bandit`, `pip-audit`, `rumdl`, `cryptography` (TLS test certs).
-- Current implementation version: `5.0.13` on `dev`; `5.0.12` on `master` and on PyPI as `sipx==5.0.12`.
+- Current implementation version: `5.0.13`, on `master` and on PyPI as `sipx==5.0.13`, under the MIT license.
 - `IDEA.md` is historical source material only; maintained English files in the current structure are source of truth; no separate `/docs` tree (only `docs/migration.md`).
 - `FORMAT.md` defines compact `SPEC.md` section/table/invariant/task/backprop format.
 - `AGENTS.md` requires small commit blocks with version bump, `CHANGELOG.md`, `TODO.md`, `.spec/*`, `.mem/*`, validation, and explicit staged paths.
@@ -39,5 +39,5 @@
 - Timeline is central evidence layer; verdict is first-class; artifacts: timeline JSONL, WAV, transcript JSON, PCAP, reports.
 - Secrets policy: no private proxy/account/password values in repo files; redact `Authorization`/`Proxy-Authorization`/`a=crypto` in any printed SIP.
 - Validation gates: `uv run pytest tests apps`, `ruff check .`, `ruff format --check .`, `uv run ty check` (system `python -m ty` is unavailable; use uv).
-- CI: `.github/workflows/ci.yml` (uv sync, CLI smoke, ruff, ty, pytest, build), `asterisk.yml` (opt-in lab), `create-release.yml` (published release after CI on `master`), `release.yml` (PyPI trusted publishing for root `sipx` only; `workflow_dispatch` + `skip-existing`). `origin` is `https://github.com/oornnery/sipx.git`; `v4.0.0` on PyPI and GitHub releases.
+- CI: `.github/workflows/ci.yml` (uv sync, CLI smoke, ruff, ty, pytest, build), `asterisk.yml` (opt-in lab), `create-release.yml` (published release after CI on `master`), `release.yml` (PyPI trusted publishing for root `sipx` only; `workflow_dispatch` + `skip-existing`). `origin` is `https://github.com/fabiohcsouza/sipx.git`; `v4.0.0` on PyPI and GitHub releases.
 - Tests run with plain `pytest`; async tests use `asyncio.run` or `pytest_asyncio` where configured.

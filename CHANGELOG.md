@@ -96,7 +96,7 @@
 ### Added
 
 - A skill that teaches AI agents to use the library and the command:
-  `npx skills add oornnery/sipx`.
+  `npx skills add fabiohcsouza/sipx`.
 
 ### Fixed
 
