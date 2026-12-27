@@ -873,7 +873,7 @@ dev = [
 ]
 docs = [
     { name = "zensical", specifier = "==0.1.8" },
-    { name = "zensical-folio", git = "https://github.com/fabiohcsouza/zensical-folio?rev=v0.0.1" },
+    { name = "zensical-folio", specifier = "==0.0.6" },
 ]
 
 [[package]]
@@ -1017,10 +1017,14 @@ wheels = [
 
 [[package]]
 name = "zensical-folio"
-version = "0.0.1"
-source = { git = "https://github.com/fabiohcsouza/zensical-folio?rev=v0.0.1#f8ed52fe20308f938025ff60b3fb558583b0f468" }
+version = "0.0.6"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "zensical" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2c/41/02b686865a72e3443d9609bc5b4020cff0f5df66732f4ba0b516f94900f9/zensical_folio-0.0.6.tar.gz", hash = "sha256:e68552eec6d18e85f49b9ab40f3c5ee82f720fc396a7a753b8c3395ad5535787", size = 91928, upload-time = "2026-12-27T18:22:41.181Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6e/6d/08be5481c7596e4fc90cec03f17cbef98d1826f7b2aaf25c08808a86db86/zensical_folio-0.0.6-py3-none-any.whl", hash = "sha256:a9260b098f5b0accefa32aa6b83db383be576091eda5579d8611d2ba4fad5674", size = 101339, upload-time = "2026-12-27T18:22:39.897Z" },
 ]
 
 [[package]]
