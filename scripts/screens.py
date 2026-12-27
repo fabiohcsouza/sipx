@@ -37,6 +37,7 @@ from sipx.cli.watch import WatchJob
 from sipx.rtp import RtpSession
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "assets" / "images"
+MARGIN = 12  # the site rounds the corners of a picture
 LOCAL = ("127.0.0.1", 0)
 SERVER = "127.0.0.1:5080"
 ANSWERING = 5090  # the port of the `sipx answer` screen
@@ -180,6 +181,14 @@ def fit(svg: Path) -> None:
 
     text = svg.read_text(encoding="utf-8")
     text = re.sub(r'(<text x="([\d.]+)")([^>]*)>([^<]*)</text>', placed, text)
+    width, height = (
+        int(side) for side in re.findall(r'viewBox="0 0 (\d+) (\d+)"', text)[0]
+    )
+    full = f'width="{width + 2 * MARGIN}" height="{height + 2 * MARGIN}"'
+    text = text.replace(
+        f'width="{width}" height="{height}" viewBox="0 0 {width} {height}"',
+        f'{full} viewBox="{-MARGIN} {-MARGIN} {width + 2 * MARGIN} {height + 2 * MARGIN}"',
+    ).replace('<rect width="100%"', f'<rect x="{-MARGIN}" y="{-MARGIN}" width="100%"')
     svg.write_text(text, encoding="utf-8")
 
 

@@ -850,6 +850,7 @@ dev = [
 ]
 docs = [
     { name = "zensical" },
+    { name = "zensical-folio" },
 ]
 
 [package.metadata]
@@ -870,7 +871,10 @@ dev = [
     { name = "tuitela", specifier = ">=0.3.11,<0.4" },
     { name = "ty", specifier = ">=0.0.44" },
 ]
-docs = [{ name = "zensical", specifier = "==0.1.8" }]
+docs = [
+    { name = "zensical", specifier = "==0.1.8" },
+    { name = "zensical-folio", git = "https://github.com/fabiohcsouza/zensical-folio?rev=v0.0.1" },
+]
 
 [[package]]
 name = "sortedcontainers"
@@ -1009,6 +1013,14 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/87/3b/5f7dfc85ac1b340ec7cf925dbd7b2335db333385d06edc486e5917491919/zensical-0.1.8-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:2975ced5ee6aca3bb8723ca763f9c0b777febf96a0605063c7b2bc40c30d7d2e", size = 9920346, upload-time = "2026-12-24T13:37:04.732Z" },
     { url = "https://files.pythonhosted.org/packages/3f/39/d2e6b19f03e5c99daef11a26977f250137c9c47faf2063b0077c1227cb88/zensical-0.1.8-cp311-abi3-win_amd64.whl", hash = "sha256:5d6600f4e93764c8913563eec3c0493dd439b7c05563597de375f40158dca739", size = 9863289, upload-time = "2026-12-24T13:37:06.874Z" },
     { url = "https://files.pythonhosted.org/packages/97/67/6949a527172bce37aea20a879a2a1a01b4a03c88bba831dd77e4bf91921c/zensical-0.1.8-cp311-abi3-win_arm64.whl", hash = "sha256:ba76f9ae5da036ae40408c66e093462e9d40a05b4830b251849a475b5155b91a", size = 9221751, upload-time = "2026-12-24T13:37:09.143Z" },
+]
+
+[[package]]
+name = "zensical-folio"
+version = "0.0.1"
+source = { git = "https://github.com/fabiohcsouza/zensical-folio?rev=v0.0.1#f8ed52fe20308f938025ff60b3fb558583b0f468" }
+dependencies = [
+    { name = "zensical" },
 ]
 
 [[package]]

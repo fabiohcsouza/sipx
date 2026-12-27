@@ -58,18 +58,25 @@ nav = [
   ] },
 ]
 
-# No repo_url: the theme would then ask api.github.com for stars on every visit.
+# No repo_url: the browser would then ask api.github.com for stars on every visit.
 [project.theme]
+name = "folio"
+custom_dir = "overrides"
 language = "en"
-font = false  # no Google Fonts
-features = [
-  "content.code.copy", "content.tabs.link", "navigation.footer", "navigation.sections",
-]
 
 [project.extra]
 generator = false
 
-# No mermaid fence: the theme loads mermaid from unpkg.com.
+[project.extra.folio]
+github = "fabiohcsouza/sipx"
+pypi = "sipx"
+links = [
+  { name = "Docs", href = "installation/" },
+  { name = "Command line", href = "cli/" },
+  { name = "Reference", href = "reference/" },
+]
+
+# Zensical's own list has no snippets, and its mermaid fence would load from unpkg.com.
 [project.markdown_extensions.admonition]
 [project.markdown_extensions.attr_list]
 [project.markdown_extensions.def_list]

@@ -92,3 +92,5 @@ artifacts/
 
 # Built documentation site (zensical)
 site/
+# Numbers for the header, written by the docs task
+overrides/partials/folio/facts.html

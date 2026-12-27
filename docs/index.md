@@ -1,21 +1,26 @@
 ---
+title: SIP for Python
 description: "SIP for Python: a sans-I/O protocol core and an asyncio user agent."
+template: home.html
+home:
+  name: sipx
+  buttons:
+    - { label: Quickstart, href: quickstart/ }
+    - { label: Command line, href: cli/ }
+  picture:
+    light: assets/images/bench.svg
+    dark: assets/images/bench.svg
+    alt: The sipx workbench with a call, its checks, the SIP ladder and a message
+  install:
+    - { label: uv, command: uv add sipx }
+    - { label: pip, command: pip install sipx }
 ---
 
-# sipx
-
-SIP for Python: a sans-I/O protocol core and an asyncio user agent. One class,
-`AsyncUserAgent`, is both client and server on one socket. The `sipx` command
-does the same from the shell.
+One class, `AsyncUserAgent`, is both client and server on one socket. The `sipx`
+command does the same from the shell.
 
 sipx needs Python 3.14 and has no runtime dependency. It is experimental: the API
 can still change.
-
-## Install
-
-```bash
-pip install sipx    # or: uv add sipx
-```
 
 ## A short example
 
