@@ -45,13 +45,13 @@ nav = [
     { "TLS" = "guides/tls.md" },
     { "Trace" = "guides/trace.md" },
   ] },
-  { "Command line" = [
-    { "The sipx command" = "cli/index.md" },
-    { "Scenarios" = "cli/scenarios.md" },
-    { "Workbench" = "cli/bench.md" },
-  ] },
   { "Reference" = [
     { "API" = "api.md" },
+    { "Command line" = [
+      { "The sipx command" = "cli/index.md" },
+      { "Scenarios" = "cli/scenarios.md" },
+      { "Workbench" = "cli/bench.md" },
+    ] },
     { "Examples" = "examples.md" },
     { "Interop lab" = "interop.md" },
     { "Migration" = "migration.md" },
