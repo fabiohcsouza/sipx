@@ -1,6 +1,6 @@
-"""The live screen of a :class:`Job`, drawn by tuitela below the prompt.
+"""The live screen of a `Job`, drawn by tuitela below the prompt.
 
-tuitela is the ``tui`` extra; :func:`available` says whether to use it. The
+tuitela is the ``tui`` extra; `available` says whether to use it. The
 job runs on the event loop of the screen, which reads its state ten times a
 second. ``q`` and Ctrl-C cancel the job, so a call ends with BYE or CANCEL
 before the screen closes; a second one closes it at once. An open ladder may

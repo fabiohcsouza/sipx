@@ -1,26 +1,28 @@
-"""Calls as objects: :class:`Call` and :class:`IncomingCall`.
+"""Calls as objects: [`Call`][sipx.Call] and [`IncomingCall`][sipx.IncomingCall].
 
-Every dialog operation lives here: a :class:`Call` sends BYE, hold and
-resume, re-INVITE, UPDATE, INFO and REFER, and an :class:`IncomingCall`
-rings, answers or rejects. :meth:`~sipx.AsyncUserAgent.call` places one;
+Every dialog operation lives here: a [`Call`][sipx.Call] sends BYE, hold and
+resume, re-INVITE, UPDATE, INFO and REFER, and an [`IncomingCall`][sipx.IncomingCall]
+rings, answers or rejects. `call` places one;
 cancelling its task sends CANCEL (RFC 3261 §9.1). The message level is an
-``"INVITE"`` handler, which returns the response to send::
+``"INVITE"`` handler, which returns the response to send:
 
-    async with RtpSession() as rtp, ua.call("sip:bob@example.com", rtp) as call:
-        await call.wait()  # until either side hangs up; BYE on exit
+```python
+async with RtpSession() as rtp, ua.call("sip:bob@example.com", rtp) as call:
+    await call.wait()  # until either side hangs up; BYE on exit
 
-    @ua.on_call
-    async def incoming(call: IncomingCall) -> None:
-        await call.ring()
-        async with RtpSession() as rtp, call.answer(rtp) as active:
-            await active.wait()
+@ua.on_call
+async def incoming(call: IncomingCall) -> None:
+    await call.ring()
+    async with RtpSession() as rtp, call.answer(rtp) as active:
+        await active.wait()
+```
 
-Both take a :class:`MediaSession`, such as :class:`sipx.rtp.RtpSession`,
+Both take a [`MediaSession`][sipx.MediaSession], such as [`sipx.rtp.RtpSession`][sipx.rtp.RtpSession],
 and run the offer/answer exchange with it (RFC 3264), or SDP bytes for
 media handled elsewhere.
 
 ``call.dialog`` and ``call.response`` stay readable for the message level,
-and :meth:`IncomingCall.respond` sends a hand-built ``Response``.
+and [`IncomingCall.respond`][sipx.IncomingCall.respond] sends a hand-built ``Response``.
 
 RFCs observed:
 
@@ -29,7 +31,7 @@ RFCs observed:
  * RFC 3891: The SIP "Replaces" Header (attended transfer)
  * RFC 3311, 3515, 6086 and 6337 through update, refer, info, hold and
    resume; DTMF over INFO with send_dtmf and receive_dtmf
-   (``application/dtmf-relay``, see :mod:`sipx.core.dtmf`)
+   (``application/dtmf-relay``, see `sipx.core.dtmf`)
 """
 
 from __future__ import annotations
@@ -71,36 +73,44 @@ _LOGGER = logging.getLogger("sipx")
 class MediaSession(Protocol):
     """Media the user agent negotiates for a call (RFC 3264).
 
-    :class:`sipx.rtp.RtpSession` fits it. ``address`` is the host the
+    [`sipx.rtp.RtpSession`][sipx.rtp.RtpSession] fits it. ``address`` is the host the
     user agent advertises, so a session bound to ``0.0.0.0`` still offers
     an address the peer can reach.
     """
 
     def offer(self, address: str | None = None, **options: Any) -> bytes:
-        """The SDP offer; :meth:`accept` reads the answer.
+        """The SDP offer; `accept` reads the answer.
 
-        ``options`` are the ``codecs`` asked of :meth:`IncomingCall.answer`
+        ``options`` are the ``codecs`` asked of [`IncomingCall.answer`][sipx.IncomingCall.answer]
         when the INVITE had no offer."""
         ...
 
     def answer(self, offer: bytes, address: str | None = None, **options: Any) -> bytes:
         """The SDP answer to ``offer``. Raises ``ParseError`` to refuse it.
 
-        ``options`` come from the caller of :meth:`IncomingCall.answer`
+        ``options`` come from the caller of [`IncomingCall.answer`][sipx.IncomingCall.answer]
         (``codecs``)."""
         ...
 
     def accept(self, answer: bytes) -> object:
-        """Apply the answer to :meth:`offer`."""
+        """Apply the answer to `offer`."""
         ...
 
 
 class Call:
     """An established INVITE dialog, from either side (RFC 3261 §12, §13).
 
-    Made by :meth:`AsyncUserAgent.call` for the caller and by
-    :meth:`IncomingCall.answer` for the callee. ``async with`` sends BYE on
+    Made by `AsyncUserAgent.call` for the caller and by
+    [`IncomingCall.answer`][sipx.IncomingCall.answer] for the callee. ``async with`` sends BYE on
     exit unless the call already ended.
+
+    Example:
+
+    ```python
+    async with RtpSession() as rtp, ua.call("sip:600@pbx.example.com", rtp) as call:
+        await call.hold()
+        await call.resume()
+    ```
 
     Attributes:
         dialog: the dialog; any agent method that takes one accepts it.
@@ -108,10 +118,10 @@ class Call:
         response: its 2xx, received by the caller or sent by the callee.
         remote_sdp: the peer's SDP from the setup, replaced by the SDP of
             each 2xx to a re-offer sent through this object and by each
-            offer :meth:`on_offer` answers; ``b""`` when there is none.
-        media: the :class:`MediaSession` the call was set up with, or
+            offer `on_offer` answers; ``b""`` when there is none.
+        media: the [`MediaSession`][sipx.MediaSession] the call was set up with, or
             ``None`` when it was set up with SDP bytes.
-        report: the :class:`CallReport`, ``None`` until the call ends.
+        report: the [`CallReport`][sipx.CallReport], ``None`` until the call ends.
     """
 
     def __init__(
@@ -144,7 +154,7 @@ class Call:
             ua._calls[dialog.id] = self
 
     def _finish(self, by: EndedBy, why: str) -> None:
-        """Write the report and wake :meth:`wait`; the first end counts."""
+        """Write the report and wake `wait`; the first end counts."""
         if self.report is None:
             self.report = CallReport(
                 status_code=self.response.status_code,
@@ -161,9 +171,9 @@ class Call:
         """Decorator: answer the peer's re-INVITE and UPDATE offers.
 
         ``handler`` gets the offered SDP and returns the answer; raising
-        :class:`SipError` or :class:`ValueError` refuses it with ``488``.
+        [`SipError`][sipx.SipError] or `ValueError` refuses it with ``488``.
         Without a handler an offer is answered from this side's last SDP,
-        which mirrors hold and resume (RFC 6337 §5.3), and :attr:`media`
+        which mirrors hold and resume (RFC 6337 §5.3), and `media`
         follows it; with one, moving the media is the handler's job.
         """
         self._on_offer = handler
@@ -172,13 +182,15 @@ class Call:
     def on_refer(self, handler: ReferHandler) -> ReferHandler:
         """Decorator: accept the peer's REFER and handle the transfer (RFC 3515).
 
-        The REFER gets ``202`` and ``handler`` an :class:`IncomingRefer`,
-        usually to follow it::
+        The REFER gets ``202`` and ``handler`` an [`IncomingRefer`][sipx.IncomingRefer],
+        usually to follow it:
 
-            @call.on_refer
-            async def transferred(refer: IncomingRefer) -> None:
-                async with RtpSession() as rtp, refer.follow(rtp) as new:
-                    await new.wait()
+        ```python
+        @call.on_refer
+        async def transferred(refer: IncomingRefer) -> None:
+            async with RtpSession() as rtp, refer.follow(rtp) as new:
+                await new.wait()
+        ```
 
         Without a handler a REFER goes to ``ua.on("REFER")``, or gets ``603
         Declined``.
@@ -209,7 +221,7 @@ class Call:
         return self._ended.is_set()
 
     async def wait(self) -> CallReport:
-        """Return :attr:`report` when the call ends: a BYE either way, a 481,
+        """Return `report` when the call ends: a BYE either way, a 481,
         the session timer, or the user agent closing."""
         await self._ended.wait()
         return cast("CallReport", self.report)
@@ -219,7 +231,7 @@ class Call:
     ) -> Response:
         """Hang up (RFC 3261 §15). ``headers`` may carry a Reason (RFC 3326).
 
-        Right after :meth:`IncomingCall.answer` it waits for the ACK of the
+        Right after [`IncomingCall.answer`][sipx.IncomingCall.answer] it waits for the ACK of the
         200, at most 64*T1: no BYE may go out before.
 
         Raises:
@@ -230,8 +242,8 @@ class Call:
     async def hold(self) -> Response:
         """Re-offer this side's SDP as ``sendonly`` (RFC 6337 §5.3).
 
-        The hold lasts until :meth:`resume`: an offer of the peer answered
-        without :meth:`on_offer` does not end it.
+        The hold lasts until `resume`: an offer of the peer answered
+        without `on_offer` does not end it.
         """
         return self._track(await self._ua._hold(self.dialog))
 
@@ -286,7 +298,7 @@ class Call:
         """Send one key press as INFO with an ``application/dtmf-relay`` body.
 
         For gear that wants DTMF in signaling; RTP telephone-events (RFC
-        4733) go through :meth:`sipx.rtp.RtpSession.send_dtmf` instead.
+        4733) go through [`sipx.rtp.RtpSession.send_dtmf`][sipx.rtp.RtpSession.send_dtmf] instead.
         ``duration`` is in milliseconds.
 
         Raises:
@@ -300,7 +312,7 @@ class Call:
         Digits come from INFO (``application/dtmf-relay`` or
         ``application/dtmf``, answered by the agent unless an ``"INFO"``
         handler is registered) and, when the call was set up with a
-        session that has ``receive_dtmf`` (:class:`sipx.rtp.RtpSession`
+        session that has ``receive_dtmf`` ([`sipx.rtp.RtpSession`][sipx.rtp.RtpSession]
         does), from its RFC 4733 telephone-events, whichever comes first.
         Reading the session's digits elsewhere at the same time takes some
         of them away from this method.
@@ -397,12 +409,22 @@ class Call:
 class IncomingCall:
     """An INVITE waiting for this side's answer (RFC 3261 §13.3).
 
-    Handed to the :meth:`AsyncUserAgent.on_call` handler. Send provisional
-    responses with :meth:`ring` and :meth:`progress`, then exactly one
-    final one with :meth:`answer`, :meth:`reject` or :meth:`respond`. When
+    Handed to the `AsyncUserAgent.on_call` handler. Send provisional
+    responses with `ring` and `progress`, then exactly one
+    final one with `answer`, `reject` or `respond`. When
     the handler returns without a final response the caller gets ``480``;
-    when it raises, ``500``. After a CANCEL (:attr:`cancelled`) the caller
-    already got ``487`` and answering raises :class:`TransactionError`.
+    when it raises, ``500``. After a CANCEL (`cancelled`) the caller
+    already got ``487`` and answering raises [`TransactionError`][sipx.TransactionError].
+
+    Example:
+
+    ```python
+    @ua.on_call
+    async def incoming(call: IncomingCall) -> None:
+        await call.ring()
+        async with RtpSession() as rtp, call.answer(rtp) as active:
+            await active.wait()  # until the caller hangs up
+    ```
 
     Attributes:
         request: the INVITE.
@@ -413,9 +435,9 @@ class IncomingCall:
             that dialog with BYE. ``None`` for an ordinary call. Only
             confirmed dialogs can be named: early dialogs are not replaced,
             and such an INVITE is answered ``481``.
-        report: the :class:`CallReport` of a call that was refused or
+        report: the [`CallReport`][sipx.CallReport] of a call that was refused or
             cancelled; ``None`` otherwise (an answered one reports on
-            :attr:`Call.report`).
+            `Call.report`).
     """
 
     def __init__(self, ua: AsyncUserAgent, request: Request) -> None:
@@ -456,11 +478,13 @@ class IncomingCall:
         return self._cancelled.is_set()
 
     async def wait_cancelled(self) -> None:
-        """Return when the caller sends CANCEL, e.g. to stop ringing early::
+        """Return when the caller sends CANCEL, e.g. to stop ringing early:
 
+        ```python
         with contextlib.suppress(TimeoutError):
             async with asyncio.timeout(5):
                 await call.wait_cancelled()
+        ```
         """
         await self._cancelled.wait()
 
@@ -473,7 +497,7 @@ class IncomingCall:
         body: bytes | str = b"",
         content_type: str = _SDP,
     ) -> Response:
-        """Build a response to the INVITE with :attr:`to_tag`, ready to change.
+        """Build a response to the INVITE with `to_tag`, ready to change.
 
         A ``body`` gets ``Content-Type: content_type`` unless ``headers``
         set one.
@@ -494,7 +518,7 @@ class IncomingCall:
     async def provisional(
         self, response: Response, *, reliable: bool = False
     ) -> Request | None:
-        """Send a 1xx built by hand; see :meth:`AsyncUserAgent.provisional`."""
+        """Send a 1xx built by hand; see `AsyncUserAgent.provisional`."""
         return await self._ua.provisional(self.request, response, reliable=reliable)
 
     async def ring(self, *, headers: HeaderInput = ()) -> None:
@@ -526,11 +550,11 @@ class IncomingCall:
         on_offer: OfferHandler | None = None,
         codecs: Iterable[str] | None = None,
     ) -> Call:
-        """Send ``200 OK`` (with the SDP answer) and return the :class:`Call`.
+        """Send ``200 OK`` (with the SDP answer) and return the [`Call`][sipx.Call].
 
-        ``sdp`` is the answer, or a :class:`MediaSession` that answers the
+        ``sdp`` is the answer, or a [`MediaSession`][sipx.MediaSession] that answers the
         caller's offer, choosing among ``codecs`` in that order when given
-        (``["PCMA", "PCMU"]``). ``on_offer`` is set as :meth:`Call.on_offer`.
+        (``["PCMA", "PCMU"]``). ``on_offer`` is set as [`Call.on_offer`][sipx.Call.on_offer].
 
         When the INVITE has no offer (RFC 3264 §4, late offer), a session
         offers in the 200 and the call returns once the ACK brings the
@@ -611,7 +635,7 @@ class IncomingCall:
     async def respond(self, response: Response) -> Call | None:
         """Send ``response`` as the final response to the INVITE.
 
-        Returns the :class:`Call` for a 2xx, ``None`` otherwise or when a
+        Returns the [`Call`][sipx.Call] for a 2xx, ``None`` otherwise or when a
         CANCEL got there first.
 
         Raises:

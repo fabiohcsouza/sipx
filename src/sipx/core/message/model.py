@@ -1,22 +1,22 @@
 """SIP requests and responses: model, parser and serializer (RFC 3261 §7).
 
-:class:`Request` and :class:`Response` hold a start line, a
-:class:`~sipx.core.message.headers.Headers` collection and a body as raw bytes. Typed views
+[`Request`][sipx.Request] and [`Response`][sipx.Response] hold a start line, a
+`Headers` collection and a body as raw bytes. Typed views
 (``cseq``, ``vias``, ``from_address``, ...) parse the underlying header on
 access, so the headers stay the single source of truth.
 
 Construction only checks what keeps the wire format sound: the method is a
 token, the reason phrase has no control characters, the body is bytes. It does
 not require Via, CSeq or any other header, so tests can build deliberately
-incomplete messages. :func:`parse_message` is the strict side: a message read
+incomplete messages. `parse_message` is the strict side: a message read
 from the network must be complete and self-consistent, or it raises
-:class:`~sipx.core.errors.ParseError` with a ``category`` that says why.
+`ParseError` with a ``category`` that says why.
 
-:func:`serialize_message` (and ``to_bytes()``) always writes a Content-Length
+`serialize_message` (and ``to_bytes()``) always writes a Content-Length
 computed from the body, replacing whatever the caller put there.
 
 The ``new_branch``, ``new_tag`` and ``new_call_id`` helpers produce identifiers
-from :mod:`secrets`, with the entropy RFC 3261 asks for.
+from `secrets`, with the entropy RFC 3261 asks for.
 
 RFCs observed:
 
@@ -48,7 +48,7 @@ from sipx.core.message.uri import TEL_DOMAIN, URI, NameAddress
 type TransportName = str
 """A transport token in lower case, as in Via and ``;transport=`` (RFC 3261
 §18): ``"udp"``, ``"tcp"``, ``"tls"``, or one added with
-:func:`sipx.core.transport.register_transport`."""
+`sipx.core.transport.register_transport`."""
 
 _MAX_CONTENT_LENGTH = (1 << 31) - 1
 
@@ -83,7 +83,7 @@ class ParseIssue:
 def _address(value: str, name: str) -> NameAddress:
     """From or To, which always carry a URI (only a Contact can be ``*``).
 
-    Either may be ``tel:``; ``uri`` then reads it at :data:`TEL_DOMAIN`.
+    Either may be ``tel:``; ``uri`` then reads it at `TEL_DOMAIN`.
     """
     address = NameAddress.parse(value, tel_domain=TEL_DOMAIN)
     if address.wildcard:
@@ -138,7 +138,7 @@ class _Message:
 
     @property
     def via(self) -> Via:
-        """The top Via. Raises :class:`KeyError` if there is none."""
+        """The top Via. Raises `KeyError` if there is none."""
         vias = self.vias
         if not vias:
             raise KeyError("header not found")
@@ -153,14 +153,14 @@ class _Message:
         return value.partition(";")[0].strip().lower()
 
     def text(self, encoding: str = "utf-8") -> str:
-        """Decode the body. Raises :class:`ParseError` on undecodable bytes."""
+        """Decode the body. Raises [`ParseError`][sipx.ParseError] on undecodable bytes."""
         try:
             return self.body.decode(encoding)
         except UnicodeDecodeError as exc:
             raise ParseError(f"body is not valid {encoding}") from exc
 
     def to_bytes(self, *, limits: Limits = DEFAULT_LIMITS) -> bytes:
-        """Serialize; see :func:`serialize_message`."""
+        """Serialize; see `serialize_message`."""
         assert isinstance(self, Request | Response)  # noqa: S101 # nosec B101 # narrows self for ty
         return serialize_message(self, limits=limits)
 
@@ -168,8 +168,8 @@ class _Message:
 class Request(_Message):
     """A SIP request.
 
-    ``uri`` accepts text or a :class:`~sipx.core.message.uri.URI`. ``headers`` accepts a
-    :class:`Headers` (used as is) or anything ``Headers()`` accepts (copied).
+    ``uri`` accepts text or a `URI`. ``headers`` accepts a
+    `Headers` (used as is) or anything ``Headers()`` accepts (copied).
     """
 
     __slots__ = ("method", "uri")
@@ -212,7 +212,7 @@ class Request(_Message):
         Call-ID to a new one, and Max-Forwards is 70. ``headers`` are
         appended after them. There is no Via: ``ClientTransaction`` adds it
         when it sends, and the serializer writes Content-Length. In a
-        dialog, use :meth:`sipx.core.Dialog.create_request` instead.
+        dialog, use `sipx.core.Dialog.create_request` instead.
         """
         target = URI.parse(uri) if isinstance(uri, str) else uri
         sender = NameAddress.parse(str(from_))
@@ -376,7 +376,7 @@ class Response(_Message):
         return self.status_code >= 600
 
     def raise_for_status(self) -> Response:
-        """Return ``self`` if 1xx or 2xx, else raise :class:`StatusError`."""
+        """Return ``self`` if 1xx or 2xx, else raise [`StatusError`][sipx.StatusError]."""
         if self.status_code >= 300:
             raise StatusError(self, f"request failed with status {self.status_code}")
         return self
@@ -456,7 +456,7 @@ def parse_message(
     ``transport`` changes two rules (RFC 3261 §18.3): on TCP and TLS a
     Content-Length is required and no bytes may follow the body, because the
     next message starts there. On UDP a missing Content-Length means "the rest
-    of the datagram", and trailing bytes are dropped with a :class:`ParseIssue`.
+    of the datagram", and trailing bytes are dropped with a `ParseIssue`.
     WebSocket (``ws``, ``wss``) frames each message, so Content-Length is
     optional as on UDP, but trailing bytes are an error as on TCP.
 
@@ -525,10 +525,10 @@ _ECHOED = ("Via", "From", "To", "Call-ID", "CSeq")
 def bad_request(
     data: bytes, error: ParseError, *, limits: Limits = DEFAULT_LIMITS
 ) -> Response | None:
-    """The response to a request :func:`parse_message` refused, or ``None``.
+    """The response to a request `parse_message` refused, or ``None``.
 
     RFC 3261 §8.2 and §21.4.1: a malformed request is answered ``400`` with
-    a reason phrase naming the problem (the :class:`ParseError` text, which
+    a reason phrase naming the problem (the [`ParseError`][sipx.ParseError] text, which
     never quotes peer data); one larger than ``limits`` allows is answered
     ``513 Message Too Large`` (§21.5.11), and one for a ``tel:`` or other
     non-SIP Request-URI ``416 Unsupported URI Scheme`` (§8.2.2.1). Via, From, To, Call-ID and CSeq

@@ -1,4 +1,4 @@
-"""Shared transport types: :class:`Packet`, the :class:`Transport` interface
+"""Shared transport types: `Packet`, the `Transport` interface
 and the connection defaults."""
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def is_ip(host: str) -> bool:
 
 
 async def resolve(host: str, port: int, family: int = socket.AF_UNSPEC) -> Address:
-    """The first address of :func:`resolve_all`.
+    """The first address of `resolve_all`.
 
     Raises:
         TransportError: the name does not resolve.
@@ -110,7 +110,7 @@ class Transport:
 
     @property
     def closed(self) -> bool:
-        """``True`` once :meth:`close` was called."""
+        """``True`` once `close` was called."""
         return self._closed
 
     @property
@@ -142,7 +142,7 @@ class Transport:
         return packet
 
     async def close(self) -> None:
-        """Close sockets and wake pending :meth:`receive` calls."""
+        """Close sockets and wake pending `receive` calls."""
         if self._closed:
             return
         self._closed = True

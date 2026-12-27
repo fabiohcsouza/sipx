@@ -28,13 +28,13 @@ class Bench(Model):
     root: Path = Path()
     tree: TreeState = TreeState()
     path: Path | None = None
-    """The open file, relative to :attr:`root`."""
+    """The open file, relative to `root`."""
     editor: Field | ModalEditorState = Field(multiline=True)
     saved: str = ""
     """The open file as it is on disk."""
     env: str = ""
     values: tuple[tuple[str, str], ...] = ()
-    """The variables of :attr:`env`."""
+    """The variables of `env`."""
     auth: bool = False
     """Whether a request answers a challenge."""
     running: bool = False
@@ -43,15 +43,15 @@ class Bench(Model):
     results: tuple[Run, ...] = ()
     """The scenarios of the last run."""
     checks: TreeState = TreeState()
-    """:attr:`results`, as rows."""
+    """`results`, as rows."""
     past: tuple[Run, ...] = ()
     """The runs of ``runs/``, newest first."""
     history: TreeState = TreeState()
-    """:attr:`past`, as rows."""
+    """`past`, as rows."""
     page: str = "editor"
     """``editor`` or ``runs``."""
     messages: ListState = ListState()
-    """The messages of :attr:`shown`."""
+    """The messages of `shown`."""
     tree_split: SplitPaneState = SplitPaneState(0.26)
     runs_split: SplitPaneState = SplitPaneState(0.34)
     checks_split: SplitPaneState = SplitPaneState(0.62)

@@ -5,11 +5,11 @@ The v5 rebuild. Each item is an issue in the `v5` milestone; the board is
 
 ## Pending
 
-- [ ] #52 the documentation site: the pages are written (`zensical.toml`, `docs/`);
-  published by `.github/workflows/docs.yml`; the rest of the issue is left
+Nothing.
 
 ## Done
 
+- [x] #52 the documentation site
 - [x] the late `487` in the hooks, the address for a local peer, peers that are
   gone (5.0.15)
 - [x] links to `fabiohcsouza/sipx` in the package (5.0.14)

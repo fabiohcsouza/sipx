@@ -3,22 +3,24 @@
 A SIP user agent is both a client and a server on the same socket (RFC 3261
 §6): the agent that sends REGISTER receives the INVITEs routed back over that
 flow, and the agent that answers a call sends the BYE. So there is one class
-for both roles, :class:`AsyncUserAgent`::
+for both roles, [`AsyncUserAgent`][sipx.AsyncUserAgent]:
 
-    import sipx
+```python
+import sipx
 
-    async with sipx.AsyncUserAgent("sip:alice@example.com") as ua:
-        print((await ua.options("sip:bob@example.com")).status_code)
+async with sipx.AsyncUserAgent("sip:alice@example.com") as ua:
+    print((await ua.options("sip:bob@example.com")).status_code)
+```
 
-Calls go out with :meth:`~AsyncUserAgent.call`, other requests with
-:meth:`~AsyncUserAgent.options` and the rest; incoming requests go to the
-handler registered for their method with :meth:`~AsyncUserAgent.on`, and new
-calls to the :meth:`~AsyncUserAgent.on_call` handler.
+Calls go out with `call`, other requests with
+[`options`][sipx.AsyncUserAgent.options] and the rest; incoming requests go to the
+handler registered for their method with [`on`][sipx.AsyncUserAgent.on], and new
+calls to the `on_call` handler.
 
 The core types the API takes and returns (``Request``, ``Response``,
 ``URI``, ``AuthDigest``, the errors, ...) are importable from here too.
-Everything else at the protocol level is imported from :mod:`sipx.core`,
-:mod:`sipx.transport` and :mod:`sipx.rtp`.
+Everything else at the protocol level is imported from `sipx.core`,
+`sipx.transport` and [`sipx.rtp`][sipx.rtp].
 """
 
 __version__ = "5.0.15"

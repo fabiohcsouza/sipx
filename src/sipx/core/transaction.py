@@ -9,19 +9,21 @@ They never touch a socket or a clock. Every method that can change state
 takes ``now`` (any monotonic seconds value) and returns a list of actions for
 the driver to perform:
 
-* :class:`Send`: put this message on the wire.
-* :class:`Deliver`: hand this response to the transaction user (client side).
-* :class:`TimedOut`: the transaction failed for lack of an answer.
+* `Send`: put this message on the wire.
+* `Deliver`: hand this response to the transaction user (client side).
+* `TimedOut`: the transaction failed for lack of an answer.
 
-Between events the driver waits until :attr:`next_deadline` and then calls
-:meth:`poll`. A typical client loop::
+Between events the driver waits until `next_deadline` and then calls
+`poll`. A typical client loop:
 
-    tx = ClientTransactionMachine(request, reliable=False)
-    perform(tx.start(clock()))
-    while not tx.terminated:
-        response = await receive(timeout=tx.next_deadline - clock())
-        actions = tx.receive(response, clock()) if response else tx.poll(clock())
-        perform(actions)
+```python
+tx = ClientTransactionMachine(request, reliable=False)
+perform(tx.start(clock()))
+while not tx.terminated:
+    response = await receive(timeout=tx.next_deadline - clock())
+    actions = tx.receive(response, clock()) if response else tx.poll(clock())
+    perform(actions)
+```
 
 Over reliable transports (TCP, TLS) pass ``reliable=True``: retransmission
 timers A, E and G are not started and the wait timers D, I, J and K are zero.
@@ -32,7 +34,7 @@ re-send its ACK) and the server absorbs INVITE retransmissions. Building the
 ACK for a 2xx and retransmitting a 2xx are dialog-layer jobs (RFC 3261 §13);
 the ACK for a non-2xx final response is built here, as §17.1.1.3 requires.
 
-:func:`client_key` and :func:`server_key` compute the matching keys of
+`client_key` and `server_key` compute the matching keys of
 §17.1.3 and §17.2.3. Only RFC 3261 branches (``z9hG4bK`` prefix) are matched;
 RFC 2543 peers without one are not supported.
 
@@ -167,7 +169,7 @@ class _Transaction:
 
     @property
     def next_deadline(self) -> float | None:
-        """When :meth:`poll` should next be called, or ``None`` if never."""
+        """When `poll` should next be called, or ``None`` if never."""
         return min((deadline for deadline, _ in self._timers.values()), default=None)
 
     def poll(self, now: float) -> list[Action]:
@@ -209,7 +211,7 @@ class ClientTransactionMachine(_Transaction):
     accepted, terminated); every other method gets the non-INVITE machine
     (trying, proceeding, completed, terminated). ACK never has a transaction.
 
-    Call :meth:`start` once to get the initial send.
+    Call `start` once to get the initial send.
     """
 
     __slots__ = ("_started", "abandoned", "ack")
@@ -237,7 +239,7 @@ class ClientTransactionMachine(_Transaction):
         self.ack: Request | None = None
         """The ACK this transaction sent for a non-2xx final response."""
         self.abandoned = False
-        """:meth:`abandon` was called."""
+        """`abandon` was called."""
         self._started = False
 
     @property
@@ -329,9 +331,9 @@ class ClientTransactionMachine(_Transaction):
 class ServerTransactionMachine(_Transaction):
     """Server transaction for a received ``request`` (§17.2).
 
-    The transaction user answers with :meth:`respond`. Retransmissions of the
-    request go to :meth:`receive`, which re-sends the latest response, and an
-    ACK for a non-2xx final response also goes to :meth:`receive`.
+    The transaction user answers with `respond`. Retransmissions of the
+    request go to `receive`, which re-sends the latest response, and an
+    ACK for a non-2xx final response also goes to `receive`.
 
     Generating ``100 Trying`` for INVITE is left to the transaction user,
     which knows whether it will answer within 200 ms (§17.2.1).

@@ -1,7 +1,7 @@
 """Answering a re-INVITE or UPDATE inside a dialog.
 
-The answer comes from :meth:`~sipx.Call.on_offer`, from the ``"INVITE"`` or
-``"UPDATE"`` handler for a dialog without a :class:`~sipx.Call`, or from this
+The answer comes from [`on_offer`][sipx.Call.on_offer], from the ``"INVITE"`` or
+``"UPDATE"`` handler for a dialog without a [`Call`][sipx.Call], or from this
 side's last SDP. The media follows once the 2xx is out.
 
 RFCs observed:
@@ -37,7 +37,7 @@ _LOGGER = logging.getLogger("sipx")
 
 
 class Offers:
-    """The re-offer methods of :class:`~sipx.AsyncUserAgent`."""
+    """The re-offer methods of [`AsyncUserAgent`][sipx.AsyncUserAgent]."""
 
     def _set_sdp(self: AsyncUserAgent, dialog_id: DialogId, sdp: bytes) -> None:
         """Our SDP from now on; an ACK still due no longer answers an older one."""
@@ -99,7 +99,7 @@ class Offers:
     async def _call_answer(
         self: AsyncUserAgent, request: Request, call: Call, on_offer: OfferHandler
     ) -> Response:
-        """Answer an offer with :meth:`Call.on_offer`; ``488`` if it refuses."""
+        """Answer an offer with [`Call.on_offer`][sipx.Call.on_offer]; ``488`` if it refuses."""
         try:
             answer = on_offer(request.body)
             if not isinstance(answer, bytes | str):

@@ -2,7 +2,7 @@
 
 A codec turns 16-bit little-endian mono PCM at 8 kHz into RTP payloads and
 back. ``PCMU`` and ``PCMA`` (payload types 0 and 8) are the two there are,
-from :mod:`sipx.core.codec.g711`.
+from `sipx.core.codec.g711`.
 
 RFCs observed:
 

@@ -3,15 +3,17 @@
 Client side
 -----------
 
-:class:`AuthDigest` answers ``401`` and ``407`` challenges. It follows the
-httpx auth-flow pattern: :meth:`AuthDigest.auth_flow` is a generator that
+[`AuthDigest`][sipx.AuthDigest] answers ``401`` and ``407`` challenges. It follows the
+httpx auth-flow pattern: [`AuthDigest.auth_flow`][sipx.AuthDigest.auth_flow] is a generator that
 yields requests and receives responses, so it works with any transport and is
-easy to drive in tests::
+easy to drive in tests:
 
-    flow = auth.auth_flow(request)
-    request = next(flow)               # the original request
-    request = flow.send(response_401)  # the same request with Authorization
-    flow.send(response_200)            # StopIteration: done
+```python
+flow = auth.auth_flow(request)
+request = next(flow)               # the original request
+request = flow.send(response_401)  # the same request with Authorization
+flow.send(response_200)            # StopIteration: done
+```
 
 The retried request gets a new Via branch and CSeq + 1, as RFC 3261 §22.2
 requires; the caller sends it as a new transaction.
@@ -25,7 +27,7 @@ without ``qop`` (RFC 2069, still sent by some PBXs) are supported;
 Server side
 -----------
 
-:class:`DigestServer` issues challenges and verifies ``Authorization``
+`DigestServer` issues challenges and verifies ``Authorization``
 headers for a UAS or registrar. Nonces are stateless: a timestamp plus an
 HMAC over it, so no per-client storage is needed and expired or forged nonces
 are detected. Replay of a captured response inside the nonce lifetime is not
@@ -327,7 +329,7 @@ class AuthDigest:
         Yields the request to send and receives its final response. Returns
         when the response is not a 401/407, or when retries are exhausted;
         the caller then hands the last response to the user, as httpx does.
-        Raises :class:`AuthError` when no challenge can be answered.
+        Raises [`AuthError`][sipx.AuthError] when no challenge can be answered.
         """
         response = yield request
         attempts = 0
@@ -518,7 +520,7 @@ class DigestServer:
         """Check the request's credentials for this realm.
 
         Returns the authenticated username, or ``None`` when the request has
-        no valid credentials for this realm. Use :meth:`challenge_response`
+        no valid credentials for this realm. Use `challenge_response`
         to build the 401/407 to send back in that case. The credentials must
         be for this Request-URI, so a proxy that rewrites it on the way
         makes them invalid.
@@ -561,7 +563,7 @@ class DigestServer:
     def challenge_response(
         self, request: Request, now: float, *, proxy: bool = False
     ) -> Response:
-        """Build the 401 (or 407) for a request that :meth:`verify` rejected.
+        """Build the 401 (or 407) for a request that `verify` rejected.
 
         Marks the challenge ``stale=true`` when the request carried a
         correctly signed but expired nonce, so the client retries without

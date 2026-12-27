@@ -5,20 +5,22 @@ recipient to swap an existing dialog for the new one. Attended transfer
 is the common use: alice talks to bob and to carol, then sends bob a
 REFER whose Refer-To carries ``?Replaces=`` naming her dialog with
 carol. Bob's INVITE to carol replaces that dialog, carol answers it at
-once, and alice's leg ends with BYE::
+once, and alice's leg ends with BYE:
 
-    replaces = Replaces.for_dialog(alice_carol_dialog)   # at alice
-    refer_to = with_replaces(carol_uri, replaces)         # Refer-To URI
+```python
+replaces = Replaces.for_dialog(alice_carol_dialog)   # at alice
+refer_to = with_replaces(carol_uri, replaces)         # Refer-To URI
 
-    match = Replaces.parse(invite.headers["Replaces"])    # at carol
-    if match.matches(dialog): ...
+match = Replaces.parse(invite.headers["Replaces"])    # at carol
+if match.matches(dialog): ...
+```
 
 The tags are named from the recipient's side: ``to-tag`` is the
 recipient's local tag in the replaced dialog and ``from-tag`` the remote
-one (§3). :meth:`Replaces.for_dialog` builds them from the side that
+one (§3). `Replaces.for_dialog` builds them from the side that
 knows the dialog from the other end, the transferor.
 
-:class:`~sipx.AsyncUserAgent` advertises ``Supported: replaces``,
+[`AsyncUserAgent`][sipx.AsyncUserAgent] advertises ``Supported: replaces``,
 answers INVITEs that carry the header (481, 486, 603 per §3), and ends
 the replaced dialog with BYE once the new one is answered.
 

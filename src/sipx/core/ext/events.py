@@ -7,8 +7,8 @@ event package's format. REFER uses the same machinery with
 ``Event: refer`` and ``message/sipfrag`` bodies that report the progress of
 the referred request.
 
-:class:`sipx.AsyncUserAgent` builds on these in :meth:`~sipx.AsyncUserAgent.subscribe`
-and :meth:`sipx.Call.refer`.
+[`sipx.AsyncUserAgent`][sipx.AsyncUserAgent] builds on these in [`subscribe`][sipx.AsyncUserAgent.subscribe]
+and [`sipx.Call.refer`][sipx.Call.refer].
 
 RFCs observed:
 

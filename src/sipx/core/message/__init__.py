@@ -1,16 +1,16 @@
 """SIP messages, sans-I/O: URIs, headers, requests and responses (RFC 3261 §7).
 
 Everything here turns bytes into objects and back, bounded by
-:class:`sipx.core.Limits`; nothing does I/O.
+`sipx.core.Limits`; nothing does I/O.
 
-* :mod:`sipx.core.message.uri`: SIP, SIPS and tel URIs, name-addr (§19, RFC 3966).
-* :mod:`sipx.core.message.headers`: the ordered header list, Via, CSeq and the
+* `sipx.core.message.uri`: SIP, SIPS and tel URIs, name-addr (§19, RFC 3966).
+* `sipx.core.message.headers`: the ordered header list, Via, CSeq and the
   compact forms (§7.3, §20).
-* :mod:`sipx.core.message.status`: status codes, reason phrases, method names.
-* :mod:`sipx.core.message.framing`: split a TCP/TLS byte stream into messages
+* `sipx.core.message.status`: status codes, reason phrases, method names.
+* `sipx.core.message.framing`: split a TCP/TLS byte stream into messages
   (§18.3) and the RFC 5626 keep-alives.
-* :class:`Request`, :class:`Response`, :func:`parse_message` and
-  :func:`serialize_message`, re-exported here from the model module.
+* [`Request`][sipx.Request], [`Response`][sipx.Response], `parse_message` and
+  `serialize_message`, re-exported here from the model module.
 """
 
 from sipx.core.message.headers import Headers

@@ -1,9 +1,9 @@
 """Exception hierarchy.
 
-Every exception raised on purpose by sipx.core derives from :class:`SipError`, so
+Every exception raised on purpose by sipx.core derives from [`SipError`][sipx.SipError], so
 ``except sipx.core.SipError`` catches anything the library reports. Input errors also
-derive from :class:`ValueError`, and timeouts from the built-in
-:class:`TimeoutError`, so generic handlers keep working.
+derive from `ValueError`, and timeouts from the built-in
+`TimeoutError`, so generic handlers keep working.
 
 Messages never echo raw peer input. A malformed header from the network is
 described ("Via header is malformed"), not quoted, so logs and tracebacks
@@ -21,8 +21,8 @@ class SipError(Exception):
     """Base class for every error raised by sipx.core.
 
     Attributes:
-        report: the :class:`~sipx.core.report.CallReport` of a call that
-            :meth:`~sipx.AsyncUserAgent.call` could not set up, else ``None``.
+        report: the `CallReport` of a call that
+            `call` could not set up, else ``None``.
     """
 
     report: CallReport | None = None
@@ -73,7 +73,7 @@ class ConnectTimeout(TransportError, SipTimeoutError):
 
 
 class StatusError(SipError):
-    """A final response was not 2xx; raised by :meth:`Response.raise_for_status`.
+    """A final response was not 2xx; raised by [`Response.raise_for_status`][sipx.Response.raise_for_status].
 
     Attributes:
         response: the response that failed.

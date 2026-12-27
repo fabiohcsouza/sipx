@@ -1,29 +1,29 @@
 """SDP session descriptions and audio offer/answer (RFC 8866, RFC 3264).
 
-:func:`parse_sdp` turns a message body into a :class:`SessionDescription`.
-The parser is bounded by :class:`~sipx.core.limits.Limits`, accepts CRLF or bare
+`parse_sdp` turns a message body into a `SessionDescription`.
+The parser is bounded by `Limits`, accepts CRLF or bare
 LF line endings (both appear in the wild), and keeps every attribute and
 unrecognized line in order, so ``to_bytes()`` writes back what was read
 (normalized to CRLF).
 
-Media sections are :class:`MediaDescription` objects. Helpers read the parts
-an audio stack cares about: :attr:`MediaDescription.direction`,
-:meth:`MediaDescription.codecs` (``rtpmap``/``fmtp`` merged, with static
+Media sections are `MediaDescription` objects. Helpers read the parts
+an audio stack cares about: `MediaDescription.direction`,
+`MediaDescription.codecs` (``rtpmap``/``fmtp`` merged, with static
 payload types such as 0/PCMU and 8/PCMA filled in) and ``ptime``.
 
 Offer/answer for a single audio stream:
 
-* :func:`create_audio_offer` builds an offer for a local RTP address.
-* :func:`create_audio_answer` answers an offer per RFC 3264 §6: one media
+* `create_audio_offer` builds an offer for a local RTP address.
+* `create_audio_answer` answers an offer per RFC 3264 §6: one media
   section per offered section, unsupported ones rejected with port 0
   (any profile but plain ``RTP/AVP`` included, so no SRTP), codecs
   limited to the common set in the offerer's order, direction mirrored.
-  :func:`reject_offer` refuses every section, for an offer that must be
+  `reject_offer` refuses every section, for an offer that must be
   answered anyway.
-* :func:`next_version` copies our SDP for a re-offer (hold, resume, session
-  refresh) and :func:`answer_update` answers a peer's re-offer from our
+* `next_version` copies our SDP for a re-offer (hold, resume, session
+  refresh) and `answer_update` answers a peer's re-offer from our
   last SDP (RFC 3264 §8).
-* :func:`negotiate_audio` reads an offer/answer pair (from either side) and
+* `negotiate_audio` reads an offer/answer pair (from either side) and
   returns the agreed codec and the peer's RTP endpoint.
 
 Everything is imported from ``sipx.core.sdp``; the submodules only split the

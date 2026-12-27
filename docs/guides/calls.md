@@ -53,7 +53,19 @@ answered sends CANCEL.
 With the [`tui` extra](../install.md#live-screens) the command shows this
 screen: keys send digits, hold, open the [SIP ladder](trace.md) and hang up.
 
-![SIP ladder of a call: INVITE with SDP, 100 Trying, 180 Ringing, 200 OK with SDP, ACK, BYE and 200 OK](../assets/images/ladder-call.svg)
+```mermaid
+sequenceDiagram
+  participant A as sipx
+  participant B as Peer
+  A->>B: INVITE (SDP offer)
+  B-->>A: 100 Trying
+  B-->>A: 180 Ringing
+  B-->>A: 200 OK (SDP answer)
+  A->>B: ACK
+  Note over A,B: audio over RTP
+  A->>B: BYE
+  B-->>A: 200 OK
+```
 
 The offer and the answer travel as SDP in the `INVITE` and in the `200 OK`.
 
@@ -87,7 +99,18 @@ asyncio.run(main())
 
 ## Cancel while ringing
 
-![SIP ladder of a cancelled call: INVITE, 100 Trying, 180 Ringing, CANCEL, 200 OK and 487 Request Terminated](../assets/images/ladder-cancel.svg)
+```mermaid
+sequenceDiagram
+  participant A as sipx
+  participant B as Peer
+  A->>B: INVITE
+  B-->>A: 100 Trying
+  B-->>A: 180 Ringing
+  A->>B: CANCEL
+  B-->>A: 200 OK (to the CANCEL)
+  B-->>A: 487 Request Terminated (to the INVITE)
+  A->>B: ACK
+```
 
 The `200 OK` answers the `CANCEL` and the `487` answers the `INVITE`; here
 `ua.call(..., timeout=1)` gave up on a phone that kept ringing.
@@ -97,7 +120,20 @@ The `200 OK` answers the `CANCEL` and the `487` answers the `INVITE`; here
 `call.hold()` and `call.resume()`, used in the program above, renegotiate the
 audio.
 
-![SIP ladder of a call put on hold and resumed: the first INVITE, two more INVITEs with SDP each answered with 200 OK, then BYE](../assets/images/ladder-hold.svg)
+```mermaid
+sequenceDiagram
+  participant A as sipx
+  participant B as Peer
+  Note over A,B: call established
+  A->>B: INVITE (SDP: hold)
+  B-->>A: 200 OK
+  A->>B: ACK
+  A->>B: INVITE (SDP: resume)
+  B-->>A: 200 OK
+  A->>B: ACK
+  A->>B: BYE
+  B-->>A: 200 OK
+```
 
 The second and third `INVITE` are inside the same call: one holds, one resumes.
 

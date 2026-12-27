@@ -1,12 +1,12 @@
 """Audio as 16-bit mono PCM, sans-I/O: make it, measure it, mix it.
 
-:func:`tone` and :func:`peak` make and measure PCM, for tests, prompts and
-examples. :func:`mix` adds streams together (a conference, music under a
+`tone` and `peak` make and measure PCM, for tests, prompts and
+examples. `mix` adds streams together (a conference, music under a
 prompt). Samples are 16-bit signed in the machine's byte order, the same
-bytes :meth:`sipx.rtp.RtpSession.play` and ``receive_audio`` carry.
+bytes [`sipx.rtp.RtpSession.play`][sipx.rtp.RtpSession.play] and ``receive_audio`` carry.
 
 The live session that sends and receives the PCM is
-:class:`sipx.rtp.RtpSession`; codecs are :mod:`sipx.core.codec`.
+[`sipx.rtp.RtpSession`][sipx.rtp.RtpSession]; codecs are `sipx.core.codec`.
 """
 
 from __future__ import annotations

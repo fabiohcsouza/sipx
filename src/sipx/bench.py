@@ -1,17 +1,19 @@
 """Scenarios: SIP tests as plain coroutines, run by ``sipx run``.
 
-A scenario gets an open :class:`~sipx.AsyncUserAgent` and the variables of
-``--env`` and ``--var``. It passes when it returns and fails when it raises::
+A scenario gets an open [`AsyncUserAgent`][sipx.AsyncUserAgent] and the variables of
+``--env`` and ``--var``. It passes when it returns and fails when it raises:
 
-    from sipx.bench import scenario
-    from sipx.rtp import RtpSession
+```python
+from sipx.bench import scenario
+from sipx.rtp import RtpSession
 
 
-    @scenario
-    async def call_ivr(ua, env):
-        async with RtpSession() as rtp, ua.call(env.ivr, rtp) as call:
-            await rtp.send_dtmf("4")
-        assert call.report.setup_seconds < 2
+@scenario
+async def call_ivr(ua, env):
+    async with RtpSession() as rtp, ua.call(env.ivr, rtp) as call:
+        await rtp.send_dtmf("4")
+    assert call.report.setup_seconds < 2
+```
 """
 
 from __future__ import annotations
@@ -53,5 +55,5 @@ def scenario[S: Scenario](function: S) -> S:
 
 
 def is_scenario(value: object) -> bool:
-    """Whether ``value`` was marked by :func:`scenario`."""
+    """Whether ``value`` was marked by [`scenario`][sipx.bench.scenario]."""
     return inspect.isfunction(value) and hasattr(value, _MARK)

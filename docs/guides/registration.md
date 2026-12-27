@@ -48,7 +48,15 @@ ends.
 The registrar is the domain of the address. Pass another one as
 `ua.register("sip:registrar.example.com")`, and another lifetime as `expires=`.
 
-![SIP ladder of a registration: REGISTER, 401 Unauthorized, REGISTER with credentials, 200 OK](../assets/images/ladder-register.svg)
+```mermaid
+sequenceDiagram
+  participant A as sipx
+  participant R as Registrar
+  A->>R: REGISTER
+  R-->>A: 401 Unauthorized (Digest challenge)
+  A->>R: REGISTER with Authorization
+  R-->>A: 200 OK
+```
 
 The first `REGISTER` carries no password; the `401` brings the Digest challenge
 and the second one, marked `(auth)`, answers it.

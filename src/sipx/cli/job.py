@@ -10,15 +10,15 @@ from sipx.cli.text import Line, emit
 class Job:
     """One run of ``call``, ``answer`` or ``watch``.
 
-    :meth:`run` does the work and never draws. Without a live screen it says
-    what happens through :meth:`say`; with one, :meth:`lines` is drawn several
-    times a second, and :meth:`summary` stays on the terminal afterwards.
+    `run` does the work and never draws. Without a live screen it says
+    what happens through `say`; with one, `lines` is drawn several
+    times a second, and `summary` stays on the terminal afterwards.
     """
 
     live = False
     ladder: Ladder | None = None
     show_ladder = False
-    """Whether the live screen shows :attr:`ladder`."""
+    """Whether the live screen shows `ladder`."""
     stays = False
     """Whether an open ladder keeps the live screen after the work is done."""
     ended = False

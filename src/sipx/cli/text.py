@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from sipx.transport import Address
 
 type Part = str | tuple[str, str]
-"""Text, or text and a colour of :data:`ANSI`."""
+"""Text, or text and a colour of `ANSI`."""
 type Line = list[Part]
 type Ends = tuple[Address | None, Address]
 """This side's address, when it is known, and the other one's."""

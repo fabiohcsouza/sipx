@@ -22,7 +22,6 @@ from sipx import (
     Request,
     Response,
     SipError,
-    StatusError,
     TransportError,
     routing,
 )
@@ -31,7 +30,6 @@ from sipx.cli.answer import AnswerJob
 from sipx.cli.bench import runs
 from sipx.cli.bench.app import app as bench_app
 from sipx.cli.call import CallJob
-from sipx.cli.ladder import Ladder
 from sipx.cli.run import RunJob
 from sipx.cli.watch import WatchJob
 from sipx.rtp import RtpSession
@@ -334,62 +332,11 @@ def in_project(scenario: str, work) -> None:
             work()
 
 
-@contextlib.asynccontextmanager
-async def laddered(name: str, peer: str, **options):
-    """An agent whose messages are drawn into ``name`` when the block ends."""
-    ladder = Ladder(peer)
-    async with AsyncUserAgent(
-        "sip:alice@127.0.0.1",
-        local_address=LOCAL,
-        event_hooks=ladder.hooks(),
-        **options,
-    ) as ua:
-        yield ua
-        draw(name, ladder.lines(80), 77)
-
-
-async def ladders() -> None:
-    bob, ringing = f"sip:600@{SERVER}", f"sip:1003@{SERVER}"
-    auth = ("alice", "example")
-    async with laddered("ladder-register.svg", SERVER, auth=auth) as ua:
-        await ua.register(f"sip:{SERVER}")
-    async with (
-        laddered("ladder-call.svg", bob) as ua,
-        RtpSession(LOCAL) as rtp,
-        ua.call(bob, rtp),
-    ):
-        await asyncio.sleep(1)
-    async with laddered("ladder-cancel.svg", ringing) as ua:
-        with contextlib.suppress(StatusError):
-            async with RtpSession(LOCAL) as rtp:
-                await ua.call(ringing, rtp, timeout=1)
-        await asyncio.sleep(0.5)
-    async with (
-        laddered("ladder-hold.svg", bob) as ua,
-        RtpSession(LOCAL) as rtp,
-        ua.call(bob, rtp) as call,
-    ):
-        await asyncio.sleep(0.5)
-        await call.hold()
-        await asyncio.sleep(1)
-        await call.resume()
-        await asyncio.sleep(0.5)
-    async with (
-        laddered("ladder-transfer.svg", bob) as ua,
-        RtpSession(LOCAL) as rtp,
-        ua.call(bob, rtp) as call,
-    ):
-        transfer = await call.refer(f"sip:700@{SERVER}")
-        await transfer.wait(timeout=10)
-        await asyncio.sleep(0.5)
-
-
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     vars(routing)["route_source"] = lambda remote_host: "127.0.0.1"
     vars(runs)["_COMMAND"] = LOOPBACK + runs._COMMAND
     peer = Peer()
-    asyncio.run(ladders())
     call_screens()
     answer_screen(peer)
     watch_screen()

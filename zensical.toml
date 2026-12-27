@@ -67,6 +67,8 @@ nav = [
 name = "folio"
 custom_dir = "overrides"
 language = "en"
+# Setting features replaces the theme's list, so its two are repeated here.
+features = ["content.code.annotate", "content.code.copy", "content.tabs.link"]
 
 [project.extra]
 generator = false
@@ -74,6 +76,7 @@ generator = false
 [project.extra.folio]
 github = "fabiohcsouza/sipx"
 pypi = "sipx"
+mermaid = "assets/js/mermaid.min.js"
 links = [
   { name = "Docs", href = "install/" },
   { name = "API", href = "api/" },
@@ -100,5 +103,18 @@ pygments_lang_class = true
 base_path = ["."]
 check_paths = true
 [project.markdown_extensions.pymdownx.superfences]
+custom_fences = [{ name = "mermaid", class = "mermaid" }]
 [project.markdown_extensions.pymdownx.tabbed]
 alternate_style = true
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+show_root_heading = true
+show_source = false
+heading_level = 2
+separate_signature = true
+show_signature_annotations = true
+merge_init_into_class = true
+members_order = "source"

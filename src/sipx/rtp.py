@@ -1,26 +1,28 @@
 """Audio over RTP with asyncio.
 
-:class:`RtpSession` owns one UDP socket and moves audio and DTMF between PCM
-and the network, using the sans-I/O pieces of :mod:`sipx.core.rtp`::
+[`RtpSession`][sipx.rtp.RtpSession] owns one UDP socket and moves audio and DTMF between PCM
+and the network, using the sans-I/O pieces of `sipx.core.rtp`:
 
-    async with RtpSession(("192.0.2.10", 0)) as rtp:
-        call = await ua.call(uri, rtp.offer())  # SDP offer for this port
-        rtp.accept(call.remote_sdp)             # negotiate and configure
-        await rtp.play(pcm)
-        frame = await rtp.receive_audio()
-        digit = await rtp.receive_dtmf()
+```python
+async with RtpSession(("192.0.2.10", 0)) as rtp:
+    call = await ua.call(uri, rtp.offer())  # SDP offer for this port
+    rtp.accept(call.remote_sdp)             # negotiate and configure
+    await rtp.play(pcm)
+    frame = await rtp.receive_audio()
+    digit = await rtp.receive_dtmf()
+```
 
 The answering side calls ``rtp.answer(incoming.offer)`` and sends what it
-returns. :meth:`RtpSession.offer`, :meth:`~RtpSession.accept` and
-:meth:`~RtpSession.answer` wrap :func:`~sipx.core.sdp.create_audio_offer`,
-:func:`~sipx.core.sdp.negotiate_audio` and :meth:`configure`; call those
-directly for anything they do not cover. :meth:`RtpSession.echo` sends
+returns. [`RtpSession.offer`][sipx.rtp.RtpSession.offer], [`accept`][sipx.rtp.RtpSession.accept] and
+[`answer`][sipx.rtp.RtpSession.answer] wrap `create_audio_offer`,
+`negotiate_audio` and `configure`; call those
+directly for anything they do not cover. [`RtpSession.echo`][sipx.rtp.RtpSession.echo] sends
 everything received straight back, an echo test line in one call.
 
-Audio is 16-bit little-endian mono PCM in :class:`AudioFrame`, at the
-codec's sample rate, 8 kHz: the codecs are G.711 (:mod:`sipx.core.codec`).
-Received packets go through :class:`sipx.core.rtp.packet.JitterBuffer` and
-:class:`sipx.core.rtp.packet.ReceiveStats`; telephone-event packets become digits.
+Audio is 16-bit little-endian mono PCM in [`AudioFrame`][sipx.rtp.AudioFrame], at the
+codec's sample rate, 8 kHz: the codecs are G.711 (`sipx.core.codec`).
+Received packets go through `sipx.core.rtp.packet.JitterBuffer` and
+`sipx.core.rtp.packet.ReceiveStats`; telephone-event packets become digits.
 
 With ``latch=True`` (the default) the session sends to the source of the
 first valid packet it receives, which is where a peer behind NAT actually
@@ -32,13 +34,13 @@ the RTP port plus one, or on the RTP socket with ``rtcp_mux=True`` (RFC
 5761). Every ``rtcp_interval`` seconds, randomized by half either way, the
 session sends a sender report while it is sending audio and a receiver
 report otherwise, with a reception report about the peer and a random
-CNAME (RFC 7022). Reports from the peer fill :attr:`RtpSession.peer_report`
-and :attr:`RtpSession.round_trip`. :meth:`RtpSession.close` sends a BYE.
+CNAME (RFC 7022). Reports from the peer fill [`RtpSession.peer_report`][sipx.rtp.RtpSession.peer_report]
+and [`RtpSession.round_trip`][sipx.rtp.RtpSession.round_trip]. [`RtpSession.close`][sipx.rtp.RtpSession.close] sends a BYE.
 
-Anything else on the stream is the application's: :attr:`RtpSession.on_packet`
+Anything else on the stream is the application's: [`RtpSession.on_packet`][sipx.rtp.RtpSession.on_packet]
 sees every packet from the peer before the session handles it (to record,
 relay to another leg without decoding, or read comfort noise and other
-payload types), and :meth:`RtpSession.send_packet` sends any payload with
+payload types), and [`RtpSession.send_packet`][sipx.rtp.RtpSession.send_packet] sends any payload with
 the session's SSRC and sequence numbers. Packets of a payload type
 the session does not play (comfort noise, RFC 3389, among them) still
 count as received, so they do not show up as loss.
@@ -125,8 +127,16 @@ class RtpSession:
     """One audio RTP stream, with RFC 4733 DTMF in both directions.
 
     ``async with RtpSession(local) as rtp:`` binds the sockets and closes
-    them at the end. Call :meth:`configure` (or :meth:`accept` /
-    :meth:`answer`) once the SDP is known, or pass ``remote`` directly.
+    them at the end. Call `configure` (or `accept` /
+    `answer`) once the SDP is known, or pass ``remote`` directly.
+
+    Example:
+
+    ```python
+    async with RtpSession() as rtp, ua.call("sip:600@pbx.example.com", rtp):
+        await rtp.send_dtmf("1")
+        frame = await rtp.receive_audio(timeout=5)
+    ```
     """
 
     def __init__(
@@ -143,7 +153,7 @@ class RtpSession:
         rtcp_mux: bool = False,
         rtcp_interval: float = 5.0,
     ) -> None:
-        """Describe the session; ``async with`` (or :meth:`open`) binds it.
+        """Describe the session; ``async with`` (or `open`) binds it.
 
         With ``rtcp`` and no ``rtcp_mux``, a second socket is bound at the
         RTP port plus one; with port 0 an even RTP port with a free odd
@@ -153,7 +163,7 @@ class RtpSession:
             local: where to bind the RTP socket.
             remote: the peer's RTP address, when known before the SDP.
             codec: ``"PCMU"``, ``"PCMA"`` or a
-                :class:`sipx.core.sdp.Codec` with one of those names.
+                `sipx.core.sdp.Codec` with one of those names.
             telephone_event: payload type for RFC 4733 DTMF, or ``None``.
             ptime: packet duration in milliseconds.
             jitter_depth: packets buffered before playout starts.
@@ -187,10 +197,10 @@ class RtpSession:
         self._relatch = self.latch  # restored by configure() for a new address
         self._sdp_remote = remote
         self.direction: Direction = "sendrecv"
-        """Local direction of the last :meth:`configure`. With ``recvonly`` or
+        """Local direction of the last `configure`. With ``recvonly`` or
         ``inactive`` (the peer holds the call) what is sent goes nowhere."""
         self.codecs: tuple[Codec | str, ...] = tuple(_STATIC)
-        """The codecs of the last :meth:`offer` or :meth:`answer`."""
+        """The codecs of the last `offer` or `answer`."""
         self._previous: Address | None = None  # where the peer moved away from
         self.ssrc = secrets.randbits(32)
         self.stats = ReceiveStats(clock_rate=SAMPLE_RATE)
@@ -254,10 +264,10 @@ class RtpSession:
         return self._transport
 
     def configure(self, negotiated: NegotiatedAudio) -> None:
-        """Apply the result of :func:`sipx.core.sdp.negotiate_audio`.
+        """Apply the result of `sipx.core.sdp.negotiate_audio`.
 
         Sets the remote address, codec, DTMF payload type, ptime and
-        :attr:`direction`; call it again after a re-negotiation, the sockets
+        `direction`; call it again after a re-negotiation, the sockets
         stay. A new SDP address (the peer moved, or a transfer) is latched
         afresh, because it is often a private one; the same address again (a
         hold, a codec change) keeps the source already latched.
@@ -277,11 +287,11 @@ class RtpSession:
     # -- SDP -------------------------------------------------------------------
 
     def offer(self, address: str | None = None, **options: Any) -> bytes:
-        """An SDP offer for this session's port; :meth:`accept` reads the answer.
+        """An SDP offer for this session's port; `accept` reads the answer.
 
         ``address`` is where the peer sends RTP, by default the address the
         session is bound to. ``options`` go to
-        :func:`~sipx.core.sdp.create_audio_offer` (``codecs``, ``direction``, ...).
+        `create_audio_offer` (``codecs``, ``direction``, ...).
 
         Raises:
             ValueError: bound to a wildcard address and no ``address`` given.
@@ -293,10 +303,10 @@ class RtpSession:
         return self._offer.to_bytes()
 
     def accept(self, answer: bytes) -> NegotiatedAudio:
-        """Configure the session from the answer to :meth:`offer`.
+        """Configure the session from the answer to `offer`.
 
         Raises:
-            ValueError: :meth:`offer` was not called.
+            ValueError: `offer` was not called.
             ParseError: the answer is not SDP, does not match the offer, or
                 refused audio (``category == "sdp-negotiation"``).
         """
@@ -311,7 +321,7 @@ class RtpSession:
     def answer(self, offer: bytes, address: str | None = None, **options: Any) -> bytes:
         """Answer an SDP ``offer`` for this session's port and configure it.
 
-        ``options`` go to :func:`~sipx.core.sdp.create_audio_answer`
+        ``options`` go to `create_audio_answer`
         (``codecs``, ``direction``, ...).
 
         Raises:
@@ -367,12 +377,12 @@ class RtpSession:
 
     @property
     def samples_per_packet(self) -> int:
-        """PCM samples in one packet, at :attr:`sample_rate`."""
+        """PCM samples in one packet, at `sample_rate`."""
         return self.sample_rate * self.ptime // 1000
 
     @property
     def is_closed(self) -> bool:
-        """``True`` before :meth:`open` and once :meth:`close` was called."""
+        """``True`` before `open` and once `close` was called."""
         return self._transport is None or self._transport.is_closing()
 
     async def close(self) -> None:
@@ -403,7 +413,7 @@ class RtpSession:
         """Encode ``pcm`` into one packet and send it now.
 
         The RTP timestamp advances by the number of samples, so send
-        ``ptime`` worth of audio per call (see :meth:`play` for pacing).
+        ``ptime`` worth of audio per call (see `play` for pacing).
         """
         return self.send_packet(
             self.payload_type, self._codec.encode(pcm), advance=len(pcm) // 2
@@ -562,7 +572,7 @@ class RtpSession:
         return AudioFrame(codec.decode(frame.packet.payload), self.sample_rate)
 
     async def audio(self, seconds: float | None = None) -> AsyncIterator[AudioFrame]:
-        """Frames from :meth:`receive_audio` until the session closes.
+        """Frames from `receive_audio` until the session closes.
 
         ``async for frame in rtp.audio(1):`` reads one second of audio;
         with ``seconds=None`` it runs until the session closes, so a call
@@ -765,7 +775,7 @@ _STATIC = {"PCMU": 0, "PCMA": 8}
 
 @contextlib.asynccontextmanager
 async def _deadline(seconds: float | None, message: str) -> AsyncIterator[None]:
-    """``asyncio.timeout`` that raises :class:`SipTimeoutError`."""
+    """``asyncio.timeout`` that raises [`SipTimeoutError`][sipx.SipTimeoutError]."""
     try:
         async with asyncio.timeout(seconds):
             yield

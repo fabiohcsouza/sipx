@@ -1,7 +1,7 @@
 """``sipx send``: send the SIP message of a file exactly as written.
 
 ``{{name}}`` in the file is replaced by a value from ``--var``, from the TOML
-file of ``--env``, or by one made for each run (:func:`_made`). Nothing else is
+file of ``--env``, or by one made for each run (`_made`). Nothing else is
 changed, checked or answered: a wrong CSeq goes out wrong, a challenge is
 shown and not answered, and a 2xx to an INVITE gets no ACK. ``--auth`` answers
 one challenge, which needs a message without mistakes.

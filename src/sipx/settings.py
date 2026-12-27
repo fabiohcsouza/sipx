@@ -1,4 +1,4 @@
-"""User agent configuration: :class:`Settings`, and the handler and event hook types."""
+"""User agent configuration: [`Settings`][sipx.Settings], and the handler and event hook types."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from sipx.core.transaction import T1, T2, T4
 from sipx.transport import DEFAULT_CONNECT_TIMEOUT, Address, TransportName
 
 type Reply = Response | int | tuple[int, str] | None
-"""What a handler returns: a :class:`Response`, a status code, a
+"""What a handler returns: a [`Response`][sipx.Response], a status code, a
 ``(status, reason)`` pair, or ``None`` for ``200 OK``."""
 
 type Handler = Callable[[Request], Awaitable[Reply]]
@@ -38,10 +38,11 @@ received (ACK included, retransmissions not) and ``outgoing_response``
 sent, 1xx and final, each once."""
 
 type EventHooks = Mapping[HookEvent, list[Hook]]
+"""The hooks to run for each [`HookEvent`][sipx.HookEvent], in list order."""
 
 
 class TLSFiles(TypedDict):
-    """Paths of PEM files; see :class:`Settings`."""
+    """Paths of PEM files; see [`Settings`][sipx.Settings]."""
 
     tls_ca: str | None
     tls_cert: str | None
@@ -50,7 +51,7 @@ class TLSFiles(TypedDict):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Settings:
-    """Defaults for an :class:`AsyncUserAgent`.
+    """Defaults for an [`AsyncUserAgent`][sipx.AsyncUserAgent].
 
     Attributes:
         transport: ``"udp"``, ``"tcp"`` or ``"tls"``. ``sips:`` URIs need TLS.
@@ -69,7 +70,7 @@ class Settings:
         user_agent: User-Agent header value; ``None`` omits it.
         headers: extra headers added to every request.
         timeout: seconds before a non-INVITE request fails with
-            :class:`~sipx.core.errors.SipTimeoutError`. Transaction timers
+            `SipTimeoutError`. Transaction timers
             already give up after 64*T1 (Timer F, 32 s with the default
             T1); this can only shorten it.
         invite_timeout: seconds an INVITE may ring before it is cancelled
@@ -173,7 +174,7 @@ class Settings:
 
 
 class Options(TypedDict, total=False):
-    """Keyword arguments of :class:`AsyncUserAgent`: each :class:`Settings` field but ``aor``."""
+    """Keyword arguments of [`AsyncUserAgent`][sipx.AsyncUserAgent]: each [`Settings`][sipx.Settings] field but ``aor``."""
 
     transport: TransportName
     local_address: Address | None

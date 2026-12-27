@@ -1,4 +1,4 @@
-"""How a call went: :class:`CallReport`, the record of its end."""
+"""How a call went: [`CallReport`][sipx.CallReport], the record of its end."""
 
 from __future__ import annotations
 

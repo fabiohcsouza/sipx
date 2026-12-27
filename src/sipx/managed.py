@@ -4,10 +4,10 @@ IncomingRefer.
 Each one wraps a request that has to be repeated or followed up: a binding
 refreshed before it expires, a subscription refreshed and fed by NOTIFY, a
 REFER whose outcome arrives in NOTIFYs, and a REFER received whose outcome
-this side reports. They run on the owning :class:`~sipx.AsyncUserAgent`
-and are created by its :meth:`~sipx.AsyncUserAgent.register`,
-:meth:`~sipx.AsyncUserAgent.subscribe` and :meth:`sipx.Call.refer`
-methods, and for :meth:`sipx.Call.on_refer`.
+this side reports. They run on the owning [`AsyncUserAgent`][sipx.AsyncUserAgent]
+and are created by its [`register`][sipx.AsyncUserAgent.register],
+[`subscribe`][sipx.AsyncUserAgent.subscribe] and [`sipx.Call.refer`][sipx.Call.refer]
+methods, and for [`sipx.Call.on_refer`][sipx.Call.on_refer].
 """
 
 from __future__ import annotations
@@ -69,18 +69,25 @@ async def _send_counted(
 
 
 class Registration:
-    """A REGISTER binding kept alive until :meth:`close` (RFC 3261 §10).
+    """A REGISTER binding kept alive until `close` (RFC 3261 §10).
 
     Refreshes reuse the Call-ID with increasing CSeq (§10.2.4). A ``423
     Interval Too Brief`` is retried once with the registrar's
     ``Min-Expires``. When a refresh fails the handle keeps the binding's
-    last state, stores the error in :attr:`error` and tries again after
-    :data:`RETRY_DELAY` seconds. :meth:`on_change` hears of each refresh,
+    last state, stores the error in `error` and tries again after
+    `RETRY_DELAY` seconds. `on_change` hears of each refresh,
     failed or not.
 
     With ``keepalive`` set, a CRLF ping (RFC 5626 §4.4.1) goes to the
     registrar every ``keepalive`` seconds. It keeps the NAT binding, and the TCP
     or TLS connection that requests come back on; a new one is registered.
+
+    Example:
+
+    ```python
+    async with ua.register(keepalive=30) as registration:
+        print(registration.expires, registration.error)
+    ```
 
     Attributes:
         response: the last final response to a REGISTER.
@@ -117,13 +124,15 @@ class Registration:
     ) -> Callable[[Registration], object]:
         """Decorator: call ``handler(registration)`` after each refresh.
 
-        It runs when a refresh succeeds or fails (check :attr:`error`). It
-        may be ``async`` and may :meth:`close` the registration. An exception
-        it raises is logged and the refreshes go on::
+        It runs when a refresh succeeds or fails (check `error`). It
+        may be ``async`` and may `close` the registration. An exception
+        it raises is logged and the refreshes go on:
 
-            @registration.on_change
-            def changed(registration: Registration) -> None:
-                print("lost" if registration.error else "registered")
+        ```python
+        @registration.on_change
+        def changed(registration: Registration) -> None:
+            print("lost" if registration.error else "registered")
+        ```
         """
         self._on_change = handler
         return handler
@@ -243,14 +252,14 @@ class Registration:
 
 
 class Publication:
-    """Event state published until :meth:`close` (RFC 3903).
+    """Event state published until `close` (RFC 3903).
 
     The ``SIP-ETag`` of each 2xx goes back in ``SIP-If-Match``: a refresh
-    before the expiry carries no body, :meth:`update` carries the new one,
-    :meth:`close` sends ``Expires: 0``. A ``412 Conditional Request Failed``
+    before the expiry carries no body, `update` carries the new one,
+    `close` sends ``Expires: 0``. A ``412 Conditional Request Failed``
     means the server lost the state, so it is published again. A ``423`` is
     retried once with ``Min-Expires``. A refresh that fails is stored in
-    :attr:`error` and tried again after :data:`RETRY_DELAY` seconds.
+    `error` and tried again after `RETRY_DELAY` seconds.
 
     Attributes:
         body: the state as last published.
@@ -356,7 +365,7 @@ class Publication:
 
 
 class EventPublishing:
-    """``publish`` and ``notify`` of :class:`~sipx.AsyncUserAgent`."""
+    """``publish`` and ``notify`` of [`AsyncUserAgent`][sipx.AsyncUserAgent]."""
 
     @opening
     async def publish(
@@ -467,10 +476,18 @@ class Subscription:
     """An RFC 6665 subscription: refreshes, NOTIFYs and unsubscribe.
 
     NOTIFY requests for the subscription are answered ``200`` by the
-    client and queued; read them with :meth:`receive` or ``async for``.
-    The queue keeps the newest :attr:`max_queued` NOTIFYs. A refresh that
+    client and queued; read them with `receive` or ``async for``.
+    The queue keeps the newest `max_queued` NOTIFYs. A refresh that
     fails is tried again until the granted time runs out; a ``481`` or
     another status of RFC 6665 §4.1.2.2 ends the subscription.
+
+    Example:
+
+    ```python
+    async with ua.subscribe("sip:1002@pbx.example.com", "presence") as watched:
+        notify = await watched.receive(timeout=5)
+        print(notify.body)
+    ```
 
     Attributes:
         state: ``Subscription-State`` of the last NOTIFY, or ``None``.
@@ -708,9 +725,9 @@ class Transfer:
 class IncomingRefer:
     """A REFER from the peer of a call: this side is being transferred (RFC 3515).
 
-    Handed to the :meth:`sipx.Call.on_refer` handler once the ``202
-    Accepted`` is on its way. :meth:`follow` calls :attr:`target` and
-    reports how it went; :meth:`notify` reports by hand. When the handler
+    Handed to the [`sipx.Call.on_refer`][sipx.Call.on_refer] handler once the ``202
+    Accepted`` is on its way. `follow` calls `target` and
+    reports how it went; `notify` reports by hand. When the handler
     returns without a final report, ``603 Declined`` is reported; when it
     raises, ``500``.
 
@@ -761,7 +778,7 @@ class IncomingRefer:
         headers: HeaderInput = (),
         timeout: float | None = None,
     ) -> Call:
-        """Call :attr:`target` as :meth:`AsyncUserAgent.call` would, reporting
+        """Call `target` as `AsyncUserAgent.call` would, reporting
         ``100`` and then its final status; return the new call.
 
         A NOTIFY that fails does not stop the call: the transferor may

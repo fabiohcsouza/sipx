@@ -43,7 +43,7 @@ class UDPTransport(Transport):
         self._send_error: OSError | None = None
 
     async def open(self) -> Self:
-        """Bind the socket on :attr:`local` (port 0 picks a free port).
+        """Bind the socket on `local` (port 0 picks a free port).
 
         ``async with UDPTransport(local) as transport`` calls it; calling it
         again on an open transport does nothing.

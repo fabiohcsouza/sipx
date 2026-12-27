@@ -1,10 +1,12 @@
 """PIDF presence documents (RFC 3863), sans-I/O.
 
-The body of a ``presence`` NOTIFY or PUBLISH::
+The body of a ``presence`` NOTIFY or PUBLISH:
 
-    open_line = PresenceTuple("t1", "open", contact="sip:alice@192.0.2.1")
-    body = Presence("pres:alice@example.com", (open_line,)).to_xml()
-    assert parse_pidf(body).tuples == (open_line,)
+```python
+open_line = PresenceTuple("t1", "open", contact="sip:alice@192.0.2.1")
+body = Presence("pres:alice@example.com", (open_line,)).to_xml()
+assert parse_pidf(body).tuples == (open_line,)
+```
 
 Extension elements are ignored.
 

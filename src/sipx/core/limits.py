@@ -4,12 +4,14 @@ SIP messages arrive from the network, so every parser in sipx.core is bounded. T
 defaults are generous for real traffic and small enough that a hostile peer
 cannot make the parser allocate without bound.
 
-Pass a custom :class:`Limits` to tighten or relax them::
+Pass a custom [`Limits`][sipx.Limits] to tighten or relax them:
 
-    from sipx.core.limits import Limits
-    from sipx.core.message.uri import URI
+```python
+from sipx.core.limits import Limits
+from sipx.core.message.uri import URI
 
-    URI.parse(text, limits=Limits(max_uri_bytes=512))
+URI.parse(text, limits=Limits(max_uri_bytes=512))
+```
 """
 
 from dataclasses import dataclass, fields

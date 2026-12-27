@@ -1,8 +1,8 @@
 """SDP data model and parser (RFC 8866).
 
-:class:`SessionDescription` holds the session-level lines and a list of
-:class:`MediaDescription`; :func:`parse_sdp` builds one from a message body
-within :class:`~sipx.core.limits.Limits`. ``to_bytes()`` writes it back in order.
+`SessionDescription` holds the session-level lines and a list of
+`MediaDescription`; `parse_sdp` builds one from a message body
+within `Limits`. ``to_bytes()`` writes it back in order.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ _MAX_PTIME = 200
 class Codec:
     """One RTP payload format of a media section.
 
-    ``name`` keeps the case used in the SDP; compare with :meth:`is_named`.
+    ``name`` keeps the case used in the SDP; compare with `is_named`.
     """
 
     payload_type: int
@@ -135,7 +135,7 @@ class MediaDescription:
     def direction(self) -> Direction:
         """This section's direction; ``sendrecv`` when it has no direction attribute.
 
-        In a session, :meth:`SessionDescription.direction_for` also applies the
+        In a session, `SessionDescription.direction_for` also applies the
         session-level one.
         """
         return _direction(self.attributes) or "sendrecv"
@@ -171,7 +171,7 @@ class MediaDescription:
     def codecs(self) -> list[Codec]:
         """Payload formats in ``m=`` order, with rtpmap and fmtp merged.
 
-        Static payload types without an rtpmap use :data:`STATIC_CODECS`.
+        Static payload types without an rtpmap use `STATIC_CODECS`.
         Dynamic payload types without an rtpmap are skipped, since their
         encoding is unknown.
         """
@@ -207,7 +207,7 @@ class SessionDescription:
     """A parsed SDP body.
 
     Session-level lines that sipx.core does not model (``i=``, ``u=``, ``e=``,
-    ``p=``, ``b=``, ``r=``, ``z=``, ``k=``) are kept in :attr:`other` and
+    ``p=``, ``b=``, ``r=``, ``z=``, ``k=``) are kept in `other` and
     written back in RFC order.
     """
 

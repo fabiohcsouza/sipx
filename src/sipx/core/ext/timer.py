@@ -6,12 +6,12 @@ refresher (``uac`` or ``uas``). The refresher sends a re-INVITE or UPDATE
 every half interval; if none arrives, the other side ends the call with BYE
 shortly before the interval runs out.
 
-* :class:`SessionExpires` parses and writes the header.
-* :func:`negotiate` is the UAS decision: the value for the 2xx, or the
+* `SessionExpires` parses and writes the header.
+* `negotiate` is the UAS decision: the value for the 2xx, or the
   ``Min-SE`` to put in a ``422 Session Interval Too Small``.
-* :func:`expiry_delay` is how long the side that does not refresh waits.
+* `expiry_delay` is how long the side that does not refresh waits.
 
-:class:`~sipx.AsyncUserAgent` runs the timers; ``Settings.session_expires``
+[`AsyncUserAgent`][sipx.AsyncUserAgent] runs the timers; ``Settings.session_expires``
 sets the interval and ``Settings.min_se`` the shortest one accepted.
 
 RFCs observed:
@@ -94,7 +94,7 @@ def negotiate(
 ) -> SessionExpires | int:
     """Session timer for a 2xx to ``request`` (RFC 4028 §9).
 
-    Returns the :class:`SessionExpires` to put in the 2xx, or, when the
+    Returns the `SessionExpires` to put in the 2xx, or, when the
     requested interval is below ``minimum`` and the UAC understands
     timers, the ``Min-SE`` for a ``422`` (a UAC that does not would not
     understand the 422, so it gets ``minimum`` instead). A request without
