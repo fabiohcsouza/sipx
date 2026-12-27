@@ -77,6 +77,7 @@ pypi = "sipx"
 links = [
   { name = "Docs", href = "install/" },
   { name = "API", href = "api/" },
+  { name = "About", href = "about/" },
 ]
 
 # Zensical's own list has no snippets, and its mermaid fence would load from unpkg.com.

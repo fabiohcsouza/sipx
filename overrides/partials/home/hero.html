@@ -17,7 +17,8 @@
     <pre class="folio-terminal no-copy" tabindex="0"><code>{% for line in home.terminal %}<span{% if line[:2] == "$ " %} class="folio-terminal__cmd"{% endif %}>{{ line | e }}
 </span>{% endfor %}</code></pre>
   {% elif home.code %}
-    <div class="md-typeset">{{ code | safe }}</div>
+    {#- The theme types any .folio-terminal; data-painted keeps Pygments' colors. -#}
+    <div class="md-typeset">{{ code | replace('<pre>', '<pre class="folio-terminal">') | replace('<span id="__span', '<span data-painted id="__span') | safe }}</div>
   {% elif home.picture %}
     <figure class="folio-picture md-typeset">
       {% set light = home.picture.light %}
