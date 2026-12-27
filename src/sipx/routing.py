@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import contextlib
 import inspect
+import logging
 import socket
 from dataclasses import replace
 from typing import TYPE_CHECKING
@@ -44,6 +45,14 @@ if TYPE_CHECKING:
     from sipx.settings import HookEvent
 
 _MAPPED_KEPT = 64  # connections whose address behind a NAT is remembered
+_LOGGER = logging.getLogger("sipx")
+
+
+class _Built(str):
+    """A Contact the library wrote, which it may still move to another address.
+
+    Headers keep the object through retries; a caller's own is a plain ``str``.
+    """
 
 
 class Routing:
@@ -83,6 +92,7 @@ class Routing:
                 headers.add(name, value)
         if isinstance(self.transport, TCPTransport):
             self._name_connection(headers, (host, port))
+        self._name_interface(headers, remote)
         return Request(request.method, request.uri, headers, request.body)
 
     def _name_connection(
@@ -92,24 +102,46 @@ class Routing:
 
         An agent that does not listen can only be reached over it.
         """
+        if not self._listens():
+            new = self._mapped.get(connection, connection)
+            self._readdress(headers, (self._home(), None), new)
+
+    def _name_interface(
+        self: AsyncUserAgent, headers: Headers, remote: Address
+    ) -> None:
+        """Point a Contact made before ``remote`` was known at the way to it.
+
+        Listening on a wildcard, it names the interface of the default route.
+        """
+        if not self._listens() or (near := self._near(remote)) is None:
+            return
+        host, port = self.transport.local_address
+        if host not in ("0.0.0.0", "::"):
+            return
+        old = route_source("192.0.2.1"), port
+        self._readdress(headers, old, (near[0], port))
+
+    def _readdress(
+        self: AsyncUserAgent,
+        headers: Headers,
+        old: tuple[str, int | None],
+        new: Address,
+    ) -> None:
+        """Move our own Contact from ``old`` to ``new``; any other stays."""
         contact = headers.get("Contact")
-        settings = self.settings
-        if contact is None or settings.contact_uri or settings.public_address:
+        if not isinstance(contact, _Built) or self.settings.public_address:
             return
-        try:
-            named = NameAddress.parse(contact)
-            uri = named.uri
-        except ValueError:  # "*", or a URI that is not SIP: the caller's own
+        named = NameAddress.parse(contact)
+        uri = named.uri
+        if (uri.host, uri.port) != old:
             return
-        if self._listens() or (uri.host, uri.port) != (self._home(), None):
-            return
-        host, port = self._mapped.get(connection, connection)
+        host, port = new
         named = NameAddress(
             uri=replace(uri, host=host, port=port),
             display_name=named.display_name,
             parameters=named.parameters,
         )
-        headers.replace("Contact", named.to_wire())
+        headers.replace("Contact", _Built(named.to_wire()))
 
     def _listens(self: AsyncUserAgent) -> bool:
         """Whether peers can send to an address of ours that is always the same."""
@@ -129,8 +161,13 @@ class Routing:
         if self.settings.public_address or not via.received or not via.rport:
             return
         seen = (via.received, via.rport)
-        self._learned = self._learned or seen
-        if isinstance(self._transport, TCPTransport):
+        connected = isinstance(self._transport, TCPTransport)
+        # Seen where we said we were: no NAT, and other peers need other
+        # addresses of ours. A connection's port is never the Via's.
+        moved = via.received != via.host.strip("[]")
+        if moved or (not connected and via.rport != via.port):
+            self._learned = self._learned or seen
+        if connected:
             self._mapped[via.host, via.port or 0] = seen
             if len(self._mapped) > _MAPPED_KEPT:
                 del self._mapped[next(iter(self._mapped))]
@@ -238,6 +275,15 @@ class Routing:
         finally:
             ENDS.reset(token)
 
+    async def _emit_late(
+        self: AsyncUserAgent, event: HookEvent, response: Response, remote: Address
+    ) -> None:
+        """:meth:`_emit` when nobody waits to be told that a hook raised."""
+        try:
+            await self._emit(event, response, remote)
+        except Exception:
+            _LOGGER.exception("the %s hook failed", event)
+
     def _near(self: AsyncUserAgent, remote: Address) -> Address | None:
         """This side's own address towards ``remote``, whatever a NAT makes of it."""
         if isinstance(self._transport, TCPTransport):
@@ -268,6 +314,26 @@ class Routing:
         if host in ("0.0.0.0", "::"):
             host = route_source(remote[0] if remote else "192.0.2.1")
         return host, local[1]
+
+    async def _address_for(
+        self: AsyncUserAgent, uri: str | URI, headers: Headers
+    ) -> str:
+        """Our address as the callee of ``uri`` reaches it, for the SDP."""
+        with contextlib.suppress(TransportError):  # the INVITE will report it
+            request = self.build_request("INVITE", uri, headers=headers)
+            remote = await self._destination(request)
+            address = self._public_address(await resolve(*remote))[0]  # TLS: a name
+            # shortcut: a redirect sends the same SDP to another callee, which cannot
+            # reach a loopback; make the offer again per target if that is not enough.
+            loopback = address.startswith("127.") or address == "::1"
+            if not (loopback and self.settings.max_redirects):
+                return address
+        return self._public_address()[0]
+
+    def _source(self: AsyncUserAgent, request: Request) -> Address | None:
+        """Where the pending ``request`` came from."""
+        exchange = self._server_exchanges.get(server_key(request))
+        return None if exchange is None else exchange.source
 
     def _contact(
         self: AsyncUserAgent,
@@ -305,7 +371,7 @@ class Routing:
             user=user.user if user else None,
             parameters=parameters,
         )
-        return NameAddress(uri=uri).to_wire()
+        return _Built(NameAddress(uri=uri).to_wire())
 
     def _add_contact(
         self: AsyncUserAgent, request: Request, response: Response
@@ -313,9 +379,10 @@ class Routing:
         """Give our response that creates a dialog a Contact, unless it has one."""
         if "Contact" in response.headers:
             return
-        connection = None
-        exchange = self._server_exchanges.get(server_key(request))
-        if exchange is not None and isinstance(self.transport, TCPTransport):
-            connection = self.transport.connected_from(exchange.source)
+        connection, source = None, self._source(request)
+        if source is not None and isinstance(self.transport, TCPTransport):
+            connection = self.transport.connected_from(source)
         aor, secure = response.to_address.to_wire(), request.uri.scheme == "sips"
         response.headers.add("Contact", self._contact(aor, secure, connection))
+        if source is not None:
+            self._name_interface(response.headers, source)

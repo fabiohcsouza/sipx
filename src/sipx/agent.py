@@ -650,7 +650,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
             if invite:
                 self._pending_invites.pop(request.call_id, None)
             raise
-        self.spawn(
+        self._background(
             self._run_timers(exchange, lambda: self._client_exchanges.pop(key, None))
         )
         limit = timeout if timeout is not None else self.settings.timeout
@@ -671,7 +671,7 @@ class AsyncUserAgent(Calls, Uas, Offers, Routing, EventPublishing):
             # Nobody waits for the INVITE any more: stop the phone ringing (§9.1).
             over = exchange.finished or tx.terminated or self.is_closed
             if invite and not over:
-                self._abandon_later(exchange, ringing=bool(provisionals))
+                self._abandon_later(exchange, provisionals)
             raise
         finally:
             if invite:

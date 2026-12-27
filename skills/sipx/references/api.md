@@ -36,7 +36,7 @@ the docstrings: `help(sipx.Call.reinvite)`.
 | `outbound_proxy`   | `None`           | URI every request is sent to                                        |
 | `timeout`          | `32.0`           | seconds for a request that is not an INVITE                         |
 | `invite_timeout`   | `180.0`          | seconds an INVITE may ring                                          |
-| `connect_timeout`  |                  | seconds to open a TCP or TLS connection                             |
+| `connect_timeout`  | `5.0`            | seconds to open a TCP or TLS connection                             |
 | `tls_ca`           | `None`           | PEM of the authorities to trust, in place of the system's           |
 | `tls_cert`         | `None`           | PEM of this side's certificate, needed to accept TLS connections    |
 | `tls_key`          | `None`           | PEM of its key                                                      |

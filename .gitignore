@@ -89,3 +89,8 @@ artifacts/
 # Agent scratch / evidence dirs (not project artifacts)
 .omo/
 .opencode/
+
+# Built documentation site (zensical)
+site/
+# Numbers for the header, written by the docs task
+overrides/partials/folio/facts.html

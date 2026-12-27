@@ -24,6 +24,8 @@ import asyncio
 import contextlib
 import logging
 import secrets
+import sys
+from collections.abc import Coroutine
 from typing import TYPE_CHECKING
 
 from sipx.core.dialog import Dialog, DialogId, dialog_id_of
@@ -34,6 +36,7 @@ from sipx.core.errors import (
     SipError,
     SipTimeoutError,
     TransactionError,
+    TransportError,
 )
 from sipx.core.ext import timer as session_timer
 from sipx.core.ext.prack import OPTION_TAG, RAck
@@ -75,6 +78,25 @@ _LOGGER = logging.getLogger("sipx")
 
 class Uas:
     """The UAS methods of :class:`~sipx.AsyncUserAgent`."""
+
+    def _background(
+        self: AsyncUserAgent, coroutine: Coroutine[object, object, object]
+    ) -> asyncio.Task[object]:
+        """:meth:`~sipx.AsyncUserAgent.spawn` for the library's own work.
+
+        The peer may be gone by the time it sends: that is logged, and any
+        other error is raised as from any task.
+        """
+
+        async def run() -> None:
+            try:
+                await coroutine
+            except TransportError as error:  # with its traceback: maybe a handler's
+                _LOGGER.warning("could not reach the peer: %s", error, exc_info=True)
+
+        task = self.spawn(run())
+        task.add_done_callback(lambda _: coroutine.close())  # cancelled before start
+        return task
 
     async def provisional(
         self: AsyncUserAgent,
@@ -134,8 +156,23 @@ class Uas:
         actions = exchange.tx.respond(response, loop.time())
         self._rings(exchange, response)
         acked = self._unacked[key] = loop.create_future()
+        # Told the INVITE ended even while the send, which may fail, is under way.
+        acked.add_done_callback(lambda done: done.cancelled() or done.exception())
         exchange.unacked.add(acked)
-        await self._perform(exchange, actions)
+        try:
+            await self._perform(exchange, actions)
+            return await self._until_prack(acked, response, exchange)
+        finally:
+            self._unacked.pop(key, None)
+            exchange.unacked.discard(acked)
+
+    async def _until_prack(
+        self: AsyncUserAgent,
+        acked: asyncio.Future[Request],
+        response: Response,
+        exchange: _Exchange[ServerTransactionMachine],
+    ) -> Request:
+        """Retransmit the reliable 1xx until its PRACK (RFC 3262 §3)."""
         interval = self.settings.t1
         try:
             async with asyncio.timeout(64 * self.settings.t1):
@@ -148,9 +185,6 @@ class Uas:
                         await self.transport.send(response.to_bytes(), exchange.remote)
         except TimeoutError:
             raise SipTimeoutError("no PRACK for the provisional") from None
-        finally:
-            self._unacked.pop(key, None)
-            exchange.unacked.discard(acked)
 
     def _rings(
         self: AsyncUserAgent,
@@ -186,7 +220,7 @@ class Uas:
                 remote = packet.remote
                 with contextlib.suppress(ParseError):  # the Via may be what is bad
                     remote = self._reply_to(answer.via, packet.remote)
-                self.spawn(self.transport.send(answer.to_bytes(), remote))
+                self._background(self.transport.send(answer.to_bytes(), remote))
             return
         if isinstance(message, Response):
             self._on_response(message)
@@ -204,12 +238,12 @@ class Uas:
         self._learn(response.via)
         loop = asyncio.get_running_loop()
         actions = exchange.tx.receive(response, loop.time())
-        self.spawn(self._perform(exchange, actions))
+        self._background(self._perform(exchange, actions))
 
     def _on_request(self: AsyncUserAgent, request: Request, source: Address) -> None:
         """Match ``request`` to its transaction, or start one if there is room."""
         if request.method == "ACK":
-            self.spawn(self._on_ack(request, source))
+            self._background(self._on_ack(request, source))
             return
         try:
             key = server_key(request)
@@ -218,7 +252,7 @@ class Uas:
         exchange = self._server_exchanges.get(key)
         if exchange is not None:  # a retransmission
             now = asyncio.get_running_loop().time()
-            self.spawn(self._perform(exchange, exchange.tx.receive(request, now)))
+            self._background(self._perform(exchange, exchange.tx.receive(request, now)))
             return
         remote = self._reply_to(request.via, source)
         # The CANCEL of an INVITE we hold makes room: it is never refused.
@@ -236,14 +270,14 @@ class Uas:
                 headers=[("Retry-After", _BUSY_RETRY_AFTER)],
             )
             busy = _with_received(busy, request, source)
-            self.spawn(self.transport.send(busy.to_bytes(), remote))
+            self._background(self.transport.send(busy.to_bytes(), remote))
             return
         tx = ServerTransactionMachine(
             request, reliable=self.transport.reliable, **self._rfc_timers()
         )
         exchange = _Exchange(tx, remote, source)
         self._server_exchanges[key] = exchange
-        self.spawn(self._serve(request, key, exchange))
+        self._background(self._serve(request, key, exchange))
 
     def _cancelled(
         self: AsyncUserAgent, key: tuple[str, str, str]
@@ -271,7 +305,7 @@ class Uas:
                     del self._ringing[dialog_id]
 
         # Started first: whatever happens below, the transaction ends.
-        timers = self.spawn(self._run_timers(exchange, forget))
+        timers = self._background(self._run_timers(exchange, forget))
         error: Exception | None = None
         try:
             await self._emit("incoming_request", request, exchange.source)
@@ -311,7 +345,7 @@ class Uas:
                 forget()
             incoming = self._incoming.pop(key, None)  # an on_call IncomingCall
             if incoming is not None:
-                incoming._done(sent)
+                incoming._done(sent, sys.exception())
             replaced = self._replacing.pop(key, None)
             if replaced is not None and sent is not None and sent.is_success:
                 self.spawn(self._end_replaced(replaced))
@@ -401,7 +435,7 @@ class Uas:
         if waited:
             await self._emit("incoming_request", request, source)
         if exchange is not None:  # ACK for a non-2xx final
-            self.spawn(
+            self._background(
                 self._perform(exchange, exchange.tx.receive(request, loop.time()))
             )
             return
@@ -649,7 +683,7 @@ class Uas:
             await self._perform(exchange, actions)
             await self._emit("outgoing_response", terminated, exchange.remote)
 
-        self.spawn(send())
+        self._background(send())
         self._drop_early(exchange)
         incoming = self._incoming.get(server_key(request))
         if incoming is not None:

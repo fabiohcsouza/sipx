@@ -1,10 +1,19 @@
 """sipx.redact, and what the event hooks see."""
 
 import asyncio
+import contextlib
 
 import pytest
 
-from sipx import AsyncUserAgent, IncomingCall, Request, Response, new_tag, redact
+from sipx import (
+    AsyncUserAgent,
+    IncomingCall,
+    Request,
+    Response,
+    StatusError,
+    new_tag,
+    redact,
+)
 from sipx.core.auth import DigestServer
 from sipx.core.message import parse_message
 
@@ -175,3 +184,38 @@ async def test_hooks_see_a_retransmitted_ack_once(branch: str) -> None:
     finally:
         transport.close()
     assert requests == ["INVITE", "ACK"]
+
+
+@pytest.mark.parametrize("outer", [True, False])
+async def test_hooks_see_the_487_of_a_call_given_up(outer: bool) -> None:
+    seen: list[str | int] = []
+
+    def sent(request: Request) -> None:
+        seen.append(request.method)
+
+    def got(response: Response) -> None:
+        assert response.request is not None
+        seen.append(response.status_code)
+
+    hooks = {"request": [sent], "provisional": [got], "response": [got]}
+    async with (
+        AsyncUserAgent(local_address=LOCAL) as callee,
+        AsyncUserAgent(local_address=LOCAL, event_hooks=hooks) as caller,
+    ):
+
+        @callee.on_call
+        async def incoming(call: IncomingCall) -> None:
+            await call.ring()
+            await call.wait_cancelled()
+
+        host, port = callee.transport.local_address
+        uri = f"sip:bob@{host}:{port}"
+        if outer:  # given up from outside
+            with contextlib.suppress(TimeoutError):
+                async with asyncio.timeout(0.2):
+                    await caller.call(uri, b"v=0\r\n")
+        else:
+            with pytest.raises(StatusError):
+                await caller.call(uri, b"v=0\r\n", timeout=0.2)
+        await asyncio.sleep(0.1)
+    assert seen == ["INVITE", 100, 180, "CANCEL", 200, 487]

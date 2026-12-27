@@ -48,6 +48,7 @@ from sipx.core.errors import (
     SipError,
     SipTimeoutError,
     TransactionError,
+    TransportError,
 )
 from sipx.core.message import Request, Response, new_tag
 from sipx.core.message.headers import HeaderInput, Headers
@@ -424,6 +425,7 @@ class IncomingCall:
         self._ua = ua
         self._cancelled = asyncio.Event()
         self.report: CallReport | None = None
+        self._lost: BaseException | None = None  # why the final was not sent
         loop = asyncio.get_running_loop()
         self._started = loop.time()
         self._final: asyncio.Future[Response] = loop.create_future()
@@ -546,7 +548,7 @@ class IncomingCall:
         body = sdp if isinstance(sdp, bytes | str) else b""
         options = {} if codecs is None else {"codecs": tuple(codecs)}
         if session is not None:
-            address = self._ua._public_address()[0]
+            address = self._ua._public_address(self._ua._source(self.request))[0]
             if not self.offer:
                 body = session.offer(address, **options)
             else:
@@ -569,7 +571,7 @@ class IncomingCall:
                     "the caller cancelled the call"
                     if self.cancelled
                     else "the 200 was not sent"
-                )
+                ) from self._lost
             call._on_offer, call.media = on_offer, session
             if late:
                 try:
@@ -634,17 +636,31 @@ class IncomingCall:
         """Run the application's handler; answer for it if it does not."""
         try:
             await handler(self)
-        except BaseException:
+        except BaseException as error:
+            answering = not self._final.done()
             self._settle(500)
-            raise
+            # Quiet for a peer gone: the send of our final failed, and said so.
+            if answering and isinstance(error, TransportError):
+                await asyncio.wait([self._sent])  # not cancelled along with us
+            elif not (
+                isinstance(error, TransactionError)
+                and isinstance(error.__cause__, TransportError)
+            ):
+                raise
+            if not isinstance(self._lost, TransportError):
+                raise
+            _LOGGER.debug("the call handler ended with", exc_info=error)
+            return
         self._settle(480)
 
     def _settle(self, status_code: int) -> None:
         if not self._final.done():
             self._final.set_result(self.response(status_code))
 
-    def _done(self, sent: Response | None) -> None:
-        """The transaction has its final response; ``None`` if ours was not sent."""
+    def _done(self, sent: Response | None, lost: BaseException | None) -> None:
+        """The transaction has its final response; ``None`` if ours was not sent,
+        with what was ``lost`` on the way."""
+        self._lost = lost
         if sent is not None and not sent.is_success:
             why = sent.headers.get("Reason", f"{sent.status_code} {sent.reason}")
             self._refused(sent, "local", why)

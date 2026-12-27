@@ -16,6 +16,7 @@ from sipx.core.message.headers import Headers, Via, parse_decimal
 from sipx.core.message.uri import NameAddress
 from sipx.core.transaction import ClientTransactionMachine, ServerTransactionMachine
 from sipx.transport import DEFAULT_PORT, Address, is_ip
+from sipx.transport.base import unmapped
 
 if TYPE_CHECKING:
     from sipx.settings import Reply
@@ -87,9 +88,10 @@ def _reply_address(via: Via, source: Address) -> Address:
 def _with_received(response: Response, request: Request, source: Address) -> Response:
     """Echo ``received``/``rport`` on the top Via (RFC 3581 §4)."""
     via = request.via
-    if not via.has_parameter("rport") and via.host == source[0]:
+    host = unmapped(source[0])  # the peer does not know the ::ffff: form
+    if not via.has_parameter("rport") and via.host == host:
         return response
-    top = via.with_parameter("received", source[0])
+    top = via.with_parameter("received", host)
     if via.has_parameter("rport"):
         top = top.with_parameter("rport", str(source[1]))
     vias = list(response.headers.get_all("Via"))

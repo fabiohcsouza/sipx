@@ -65,15 +65,25 @@ async def resolve_all(
     return [(str(info[4][0]), int(info[4][1])) for info in infos]
 
 
+def unmapped(host: str) -> str:
+    """The IPv4 address a dual-stack socket writes as ``::ffff:a.b.c.d``."""
+    try:
+        mapped = ipaddress.IPv6Address(host).ipv4_mapped
+    except ValueError:
+        return host
+    return str(mapped) if mapped else host
+
+
 def route_source(remote_host: str) -> str:
     """Local IP the OS would use to reach ``remote_host`` (no packet is sent)."""
     family = socket.AF_INET6 if ":" in remote_host else socket.AF_INET
     with socket.socket(family, socket.SOCK_DGRAM) as probe:
         try:
             probe.connect((remote_host, 9))
-            return probe.getsockname()[0]
+            local = probe.getsockname()[0]
         except OSError:
             return "127.0.0.1" if family == socket.AF_INET else "::1"
+    return unmapped(local)
 
 
 @dataclass(frozen=True, slots=True)

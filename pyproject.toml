@@ -1,6 +1,6 @@
 [project]
 name = "sipx"
-version = "5.0.14"
+version = "5.0.15"
 description = "SIP for Python: a sans-I/O core and an async user agent"
 readme = "README.md"
 license = "MIT"
@@ -50,6 +50,10 @@ dev = [
     "tuitela>=0.3.11,<0.4",
     "ty>=0.0.44",
 ]
+docs = [
+    "zensical==0.1.8",
+    "zensical-folio",
+]
 
 [tool.ruff]
 target-version = "py314"
@@ -93,6 +97,7 @@ types = { cmd = "ty check src", help = "type check the package" }
 sec = { cmd = "bandit -q -r src -c pyproject.toml && pip-audit --skip-editable", help = "security of the code and the dependencies" }
 test = { cmd = "pytest -q --cov", help = "tests with coverage" }
 check = { cmd = "task lint && task types && task sec && task test", help = "everything CI runs" }
+docs = { cmd = "python -m zensical_folio.facts && zensical build --clean --strict", help = "build the documentation site in site/" }
 
 [tool.bandit]
 # The same two as in ruff, for the same reasons: S104 and S311 above.
@@ -105,3 +110,6 @@ exclude = [".mem", ".spec"]    # working notes of the agents
 [tool.rumdl.MD060]
 enabled = true
 style = "aligned"              # table columns padded to line up
+
+[tool.uv.sources]
+zensical-folio = { git = "https://github.com/fabiohcsouza/zensical-folio", rev = "v0.0.1" }
