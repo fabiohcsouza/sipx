@@ -11,6 +11,14 @@ home:
     light: assets/images/bench.svg
     dark: assets/images/bench.svg
     alt: The sipx workbench with a call, its checks, the SIP ladder and a message
+  highlights_title: Highlights
+  highlights:
+    - { icon: lucide/arrow-left-right, title: Client and server, text: "One AsyncUserAgent places and answers calls on one socket." }
+    - { icon: lucide/package, title: No dependency, text: "The library needs only Python 3.14." }
+    - { icon: lucide/lock, title: TLS, text: "Signalling over TLS, with the certificate always checked." }
+    - { icon: lucide/terminal, title: Command line, text: "Register, call, answer and watch from the shell." }
+    - { icon: lucide/flask-conical, title: SIP tests, text: "Write scenarios in Python and run them with sipx run." }
+    - { icon: lucide/list-tree, title: Trace, text: "Every message with credentials masked, as text or as a ladder." }
   install:
     - { label: uv, command: uv add sipx }
     - { label: pip, command: pip install sipx }

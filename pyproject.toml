@@ -52,7 +52,7 @@ dev = [
 ]
 docs = [
     "zensical==0.1.8",
-    "zensical-folio",
+    "zensical-folio==0.0.6",
 ]
 
 [tool.ruff]
@@ -110,6 +110,3 @@ exclude = [".mem", ".spec"]    # working notes of the agents
 [tool.rumdl.MD060]
 enabled = true
 style = "aligned"              # table columns padded to line up
-
-[tool.uv.sources]
-zensical-folio = { git = "https://github.com/fabiohcsouza/zensical-folio", rev = "v0.0.1" }
