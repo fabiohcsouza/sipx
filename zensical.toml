@@ -21,7 +21,14 @@ exclude_docs = """
 !/cli/index.md
 !/cli/scenarios.md
 !/cli/bench.md
-!/api.md
+!/api/index.md
+!/api/agent.md
+!/api/calls.md
+!/api/registration.md
+!/api/messages.md
+!/api/errors.md
+!/api/rtp.md
+!/api/bench.md
 !/examples.md
 !/interop.md
 !/migration.md
@@ -46,7 +53,16 @@ nav = [
     { "Trace" = "guides/trace.md" },
   ] },
   { "Reference" = [
-    { "API" = "api.md" },
+    { "API" = [
+      { "Overview" = "api/index.md" },
+      { "User agent" = "api/agent.md" },
+      { "Calls" = "api/calls.md" },
+      { "Registration and events" = "api/registration.md" },
+      { "Messages" = "api/messages.md" },
+      { "Errors" = "api/errors.md" },
+      { "RTP" = "api/rtp.md" },
+      { "Scenarios" = "api/bench.md" },
+    ] },
     { "Command line" = [
       { "The sipx command" = "cli/index.md" },
       { "Scenarios" = "cli/scenarios.md" },

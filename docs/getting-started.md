@@ -131,4 +131,4 @@ refused.
 
 - [Register](guides/registration.md) so calls reach you.
 - [Place calls](guides/calls.md) and [answer them](guides/incoming.md).
-- [API reference](api.md) and [examples](examples.md).
+- [API reference](api/index.md) and [examples](examples.md).
