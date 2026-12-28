@@ -5,7 +5,8 @@ The v5 rebuild. Each item is an issue in the `v5` milestone; the board is
 
 ## Pending
 
-Nothing.
+- [ ] #75 a troubleshooting page on the site (optional)
+- [ ] #76 `scripts/screens.py` prints "UDP send failed", cause not found
 
 ## Done
 
