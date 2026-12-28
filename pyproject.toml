@@ -57,7 +57,7 @@ dev = [
 docs = [
     "mkdocstrings-python>=2.0.12",
     "zensical==0.1.8",
-    "zensical-folio==0.0.10",
+    "zensical-folio==0.0.11",
 ]
 
 [tool.ruff]
