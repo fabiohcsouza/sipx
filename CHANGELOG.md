@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 5.0.17 - 2026-12-27
+
+No code change: the library and the command behave as in 5.0.16.
+
+### Changed
+
+- The API reference of the documentation site is split into one page per
+  subject, and the command line pages are under Reference.
+- The documentation site builds with zensical-folio 0.0.11.
+- `AGENTS.md` describes the project.
+
 ## 5.0.16 - 2026-12-27
 
 ### Changed
