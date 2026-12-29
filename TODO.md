@@ -7,6 +7,7 @@ The v5 rebuild. Each item is an issue in the `v5` milestone; the board is
 
 - [ ] #75 a troubleshooting page on the site (optional)
 - [ ] #76 `scripts/screens.py` prints "UDP send failed", cause not found
+- [ ] #77 update zensical-folio to 0.0.12
 
 ## Done
 
